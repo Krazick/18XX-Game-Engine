@@ -280,6 +280,17 @@ public class Benefits {
 		return benefits.size ();
 	}
 
+	public boolean hasBenefits () {
+		boolean tHasBenefits;
+		
+		tHasBenefits = false;
+		if (getCount () > 0) {
+			tHasBenefits = true;
+		}
+		
+		return tHasBenefits;
+	}
+	
 	public XMLElement getBenefitsStateElement (XMLDocument aXMLDocument, String aLabel) {
 		XMLElement tXMLElement;
 		XMLElement tXMLBenefitElement;

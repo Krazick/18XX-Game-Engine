@@ -165,15 +165,21 @@ public class PrivateCompany extends Corporation implements ParsingRoutine2I {
 	}
 
 	public void addBenefitButtons (JPanel aButtonRow) {
-		benefits.configure (this, aButtonRow);
+		if (hasBenefits ()) {
+			benefits.configure (this, aButtonRow);
+		}
 	}
 
 	public void removeBenefitButtons (JPanel aButtonRow) {
-		benefits.removeBenefitButtons (aButtonRow);
+		if (hasBenefits ()) {
+			benefits.removeBenefitButtons (aButtonRow);
+		}
 	}
 
 	public void addAllActorsBenefitButtons (JPanel aButtonRow) {
-		benefits.addAllActorsBenefitButtons (this, aButtonRow);
+		if (hasBenefits ()) {
+			benefits.addAllActorsBenefitButtons (this, aButtonRow);
+		}
 	}
 	
 	/**
@@ -183,11 +189,22 @@ public class PrivateCompany extends Corporation implements ParsingRoutine2I {
 	 */
 	@Override
 	public void removeBenefitButtons () {
-		if (hasActivePlayerBenefits ()|| hasActiveCompanyBenefits ()) {
+		if (hasActivePlayerBenefits () || hasActiveCompanyBenefits ()) {
 			benefits.removeBenefitButtons ();
 		}
 	}
 
+	public boolean hasBenefits () {
+		boolean tHasBenefits;
+		
+		tHasBenefits = false;
+		if (benefits != Benefits.NO_BENEFITS) {
+			tHasBenefits = benefits.hasBenefits ();
+		}
+		
+		return tHasBenefits;
+	}
+	
 	public boolean hasActiveCompanyBenefits () {
 		boolean tHasActiveCompanyBenefits;
 
@@ -603,7 +620,7 @@ public class PrivateCompany extends Corporation implements ParsingRoutine2I {
 		ExchangeBenefit tExchangeBenefit;
 		
 		if (! isClosed ()) {
-			if (benefits != Benefit.NO_BENEFITS) {
+			if (benefits != Benefits.NO_BENEFITS) {
 				tExchangeBenefit = (ExchangeBenefit) benefits.getBenefitNamed (ExchangeBenefit.NAME);
 				if (tExchangeBenefit != ExchangeBenefit.NO_BENEFIT) {
 					if (tExchangeBenefit.getConvertOnClose ()) {

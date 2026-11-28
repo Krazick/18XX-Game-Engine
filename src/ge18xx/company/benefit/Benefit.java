@@ -37,7 +37,6 @@ public abstract class Benefit implements ActionListener {
 	public static final AttributeName AN_ACTOR_TYPE = new AttributeName ("actorType");
 	public static final AttributeName AN_OWNER_TYPE = new AttributeName ("ownerType");
 	public static final JPanel NO_BUTTON_PANEL = GUI.NO_PANEL;
-	public static final Benefits NO_BENEFITS = null;
 	public static final Benefit NO_BENEFIT = null;
 	public static final Benefit FAKE_BENEFIT = new FakeBenefit (); 
 	public static final String NO_BENEFIT_NAME = GUI.NULL_STRING;
