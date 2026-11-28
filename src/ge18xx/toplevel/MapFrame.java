@@ -86,7 +86,8 @@ public class MapFrame extends XMLFrame implements ActionListener, XMLSaveGameI {
 	private final String NOT_ENOUGH_CASH = "%s does not have enough cash, needs %s has %s";
 	private final String PRIVATE_NOT_OWNED = "%s does not own the Private Company %s";
 	private final String NO_OPERATING_COMPANY = "There is no Operating Company to place a Tile";
-	private final String NON_PLAYABLE_TILE_SELECTED = "The selected Tile is not Playable on the Selected MapCell.";
+	private final String NON_PLAYABLE_TILE_SELECTED = "The Selected Tile is not Playable on the Selected MapCell.";
+	private final String CURRENT_PHASE_DOES_NOT_ALLOW = "The current phase does not allow the Selected Tile to be placed yet.";
 	private final String RESET_ALL_FLAGS_TIP = "Reset all Map Flags and Selections";
 	private final String NO_VALID_ROTATION = "No Valid Rotation for the selected Upgrade Tile";
 	private final String RESET_ALL_FLAGS = "Reset All Flags";
@@ -1415,8 +1416,10 @@ public class MapFrame extends XMLFrame implements ActionListener, XMLSaveGameI {
 				tSelectedGameTile = tileSet.getSelectedTile ();
 
 				if (tSelectedGameTile != GameTile.NO_GAME_TILE) {
-					if (tSelectedGameTile.isPlayable ()) {
-						if (isUpgradeAllowed (tSelectedGameTile, tCurrentGameTile)) {
+					// TODO Test if the Selected Tile an allowable Upgrade
+					// If NOT, have custom tool tip selected
+					if (isUpgradeAllowed (tSelectedGameTile, tCurrentGameTile)) {
+						if (tSelectedGameTile.isPlayable ()) {
 							tNewTile = tSelectedGameTile.getTile ();
 							tAnyAllowedRotation = tMapCell.anyAllowedRotation (tileSet, tNewTile);
 							if (tAnyAllowedRotation) {
@@ -1427,11 +1430,11 @@ public class MapFrame extends XMLFrame implements ActionListener, XMLSaveGameI {
 							}
 						} else {
 							putTileButton.setEnabled (false);
-							putTileButton.setToolTipText ("The current phase does not allow the Selected Tile to be placed yet.");
+							putTileButton.setToolTipText (NON_PLAYABLE_TILE_SELECTED);						
 						}
 					} else {
 						putTileButton.setEnabled (false);
-						putTileButton.setToolTipText (NON_PLAYABLE_TILE_SELECTED);						
+						putTileButton.setToolTipText (CURRENT_PHASE_DOES_NOT_ALLOW);
 					}
 				} else {
 					putTileButton.setEnabled (false);
