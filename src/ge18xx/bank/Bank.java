@@ -510,7 +510,7 @@ public class Bank extends GameBank implements CashHolderI {
 	}
 
 	public void loadRustedTrainPortfolio (XMLNode aTrainPortfolioNode) {
-		rustedTrainsPortfolio.loadTrainPortfolio (aTrainPortfolioNode, this);
+		rustedTrainsPortfolio.loadTrainPortfolioFromBank (aTrainPortfolioNode, this);
 	}
 
 	@Override
