@@ -603,10 +603,12 @@ public class PrivateCompany extends Corporation implements ParsingRoutine2I {
 		ExchangeBenefit tExchangeBenefit;
 		
 		if (! isClosed ()) {
-			tExchangeBenefit = (ExchangeBenefit) benefits.getBenefitNamed (ExchangeBenefit.NAME);
-			if (tExchangeBenefit != ExchangeBenefit.NO_BENEFIT) {
-				if (tExchangeBenefit.getConvertOnClose ()) {
-					tExchangeBenefit.handleExchangeCertificate ();
+			if (benefits != Benefit.NO_BENEFITS) {
+				tExchangeBenefit = (ExchangeBenefit) benefits.getBenefitNamed (ExchangeBenefit.NAME);
+				if (tExchangeBenefit != ExchangeBenefit.NO_BENEFIT) {
+					if (tExchangeBenefit.getConvertOnClose ()) {
+						tExchangeBenefit.handleExchangeCertificate ();
+					}
 				}
 			}
 			super.close (aTransferOwnershipAction);
