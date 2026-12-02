@@ -138,10 +138,10 @@ public class StockRound extends Round {
 		return ActorI.ActionStates.StockRound;
 	}
 
-	@Override
-	public String getStateName () {
-		return getRoundState ().toString ();
-	}
+//	@Override
+//	public String getStateName () {
+//		return getRoundState ().toString ();
+//	}
 
 	@Override
 	public boolean isAStockRound () {
