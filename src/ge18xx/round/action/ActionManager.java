@@ -23,6 +23,7 @@ import ge18xx.round.RoundManager;
 import ge18xx.round.RoundType;
 import ge18xx.round.action.ActorI.ActionStates;
 import ge18xx.toplevel.AuditFrame;
+import geUtilities.ActionI;
 import geUtilities.GUI;
 import geUtilities.xml.AttributeName;
 import geUtilities.xml.ElementName;
@@ -31,7 +32,7 @@ import geUtilities.xml.XMLElement;
 import geUtilities.xml.XMLNode;
 import geUtilities.xml.XMLSaveGameI;
 
-public class ActionManager implements XMLSaveGameI {
+public class ActionManager implements XMLSaveGameI, ActionI {
 	public static final ActionManager NO_ACTION_MANAGER = null;
 	public static final AttributeName AN_PREVIOUS_CHECKSUM = new AttributeName ("previousChecksum");
 	public static final ElementName EN_REMOVE_ACTION = new ElementName ("RemoveAction");
@@ -207,7 +208,7 @@ public class ActionManager implements XMLSaveGameI {
 		String tActionName;
 		String tActorName;
 		int tActionNumber;
-		ActorI.StateOfAction tStateOfAction;
+		ActionI tStateOfAction;
 		
 		tAllNullEffects = aAction.allNullEffects ();
 		if (tAllNullEffects) {
@@ -218,14 +219,14 @@ public class ActionManager implements XMLSaveGameI {
 			tActionName = aAction.getName ();
 			tActorName = aAction.getActorName ();
 
-			tStateOfAction = ActorI.StateOfAction.New;
+			tStateOfAction = ActionI.StateOfAction.New;
 			aAction.setStateOfAction (tStateOfAction);
 			logger.info ("Local Action # " + tActionNumber + " Name " + tActionName + " From "
 					+ tActorName  + " Current State: " + aAction.getStateOfAction ());
 			
 			setNewActionNumber (aAction);
 			aAction.setStateOfAction (tStateOfAction);
-			tStateOfAction = ActorI.StateOfAction.Requeseted;
+			tStateOfAction = ActionI.StateOfAction.Requeseted;
 			
 			tActionNumber = aAction.getNumber ();
 
@@ -392,7 +393,7 @@ public class ActionManager implements XMLSaveGameI {
 	public boolean sendActionToNetwork (Action aAction) {
 		String tXMLFormat;
 		boolean tAppendAction;
-		ActorI.StateOfAction tStateOfAction;
+		ActionI tStateOfAction;
 
 		// Note the 'getNotifyNetwork' in the Game Manager should be tested
 		// To prevent Applying Actions from a remote client would also send
@@ -405,7 +406,7 @@ public class ActionManager implements XMLSaveGameI {
 			
 			// TODO Test if the Server Accepted the Request, or sent back a HOLD
 			// IF HOLD, needs to queue it up, and notify client waiting.
-			tStateOfAction = ActorI.StateOfAction.Pending;
+			tStateOfAction = ActionI.StateOfAction.Pending;
 			aAction.setStateOfAction (tStateOfAction);
 			logger.info ("Local Action # " + aAction.getNumber ()  + " Name " + aAction.getName () + " From "
 					+ aAction.getActorName ()   + " Current State: " + aAction.getStateOfAction ());

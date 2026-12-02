@@ -54,41 +54,6 @@ public interface ActorI {
 			return tFoundActorType;
 		}
 	}
-
-	public enum StateOfAction {
-		NoState ("No State"),
-		New ("New"),
-		Requeseted ("Requested"),
-		Pending ("Pending"),
-		Received ("Received"),
-		SentToAll ("Sent To All"),
-		Posted ("Posted"),
-		PostedToAll ("Posted To All");
-		
-		private String enumString;
-
-		StateOfAction (String aEnumString) {
-			enumString = aEnumString;
-		}
-
-		@Override
-		public String toString () {
-			return enumString;
-		}
-
-		public static StateOfAction fromString (String aStateOfAction) {
-			StateOfAction tFoundStateOfAction;
-
-			tFoundStateOfAction = StateOfAction.NoState;
-			for (StateOfAction tStateOfAction : StateOfAction.values ()) {
-				if (tStateOfAction.toString ().equalsIgnoreCase (aStateOfAction)) {
-					tFoundStateOfAction = tStateOfAction;
-				}
-			}
-			
-			return tFoundStateOfAction;
-		}
-	}
 	
 	//  Remember that if ActionStates are updated, need to update corresponding methods in GenericActor
 	//	to convert from the name to the specific state

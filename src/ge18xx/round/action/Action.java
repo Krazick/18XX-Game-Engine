@@ -23,6 +23,7 @@ import ge18xx.round.action.effects.time.CaptureEndTimeEffect;
 import ge18xx.round.action.effects.time.CaptureStartTimeEffect;
 import ge18xx.round.action.effects.time.CaptureTimeUsedEffect;
 import ge18xx.round.action.effects.time.SetStartTimedEventsEffect;
+import geUtilities.ActionI;
 import geUtilities.GUI;
 import geUtilities.xml.AttributeName;
 import geUtilities.xml.ElementName;
@@ -57,7 +58,7 @@ public class Action {
 	List<Effect> effects;
 	ActorI actor;
 	ActorI.ActionStates roundType;
-	ActorI.StateOfAction stateOfAction;
+	ActionI stateOfAction;
 	boolean chainToPrevious;	// Chain this Action to Previous Action --
 							// If Undo This Action, Undo Previous Action as well - Default is FALSE;
 	LocalDateTime dateTime;
@@ -69,7 +70,7 @@ public class Action {
 
 	public Action (String aName) {
 		setValues (aName, NO_ROUND_TYPE, NO_ROUND_ID, ActorI.NO_ACTOR, NO_NUMBER, 
-					ActorI.StateOfAction.NoState);
+					ActionI.StateOfAction.NoState);
 	}
 
 	public Action (Action aAction) {
@@ -78,11 +79,11 @@ public class Action {
 	}
 
 	public Action (ActorI.ActionStates aRoundType, String aRoundID, ActorI aActor) {
-		setValues (NO_NAME, aRoundType, aRoundID, aActor, NO_NUMBER, ActorI.StateOfAction.NoState);
+		setValues (NO_NAME, aRoundType, aRoundID, aActor, NO_NUMBER, ActionI.StateOfAction.NoState);
 	}
 
 	private void setValues (String aName, ActorI.ActionStates aRoundType, String aRoundID, 
-			ActorI aActor, int aNumber, ActorI.StateOfAction aStateOfAction) {
+			ActorI aActor, int aNumber, ActionI aStateOfAction) {
 		LocalDateTime tNow;
 		
 		tNow = LocalDateTime.now ();
@@ -105,7 +106,7 @@ public class Action {
 		String tPSGChecksum;
 		ActorI tActor;
 		ActorI.ActionStates tRoundType;
-		ActorI.StateOfAction tStateOfAction;
+		ActionI tStateOfAction;
 		String tStateOfActionString;
 		boolean tChainToPrevious;
 		int tNumber;
@@ -124,7 +125,7 @@ public class Action {
 		tPSGChecksum = aActionNode.getThisAttribute (AN_PSG_CHECKSUM);
 		tChainToPrevious = aActionNode.getThisBooleanAttribute (AN_CHAIN_PREVIOUS);
 		tStateOfActionString = aActionNode.getThisAttribute (AN_STATE_OF_ACTION);
-		tStateOfAction = ActorI.StateOfAction.fromString (tStateOfActionString);
+		tStateOfAction = ActionI.StateOfAction.fromString (tStateOfActionString);
 		tActor = aGameManager.getActor (tActorName);
 		tRoundType = aGameManager.getRoundType (tRoundTypeString);
 
@@ -141,7 +142,7 @@ public class Action {
 		parseActionNode (aActionNode, aGameManager, tActionName, tNumber);
 	}
 	
-	public void setStateOfAction (ActorI.StateOfAction aStateOfAction) {
+	public void setStateOfAction (ActionI aStateOfAction) {
 		stateOfAction = aStateOfAction;
 	}
 	
@@ -157,7 +158,7 @@ public class Action {
 		dateTime = aDateTime;
 	}
 	
-	public ActorI.StateOfAction getStateOfAction () {
+	public ActionI getStateOfAction () {
 		return stateOfAction;
 	}
 	
