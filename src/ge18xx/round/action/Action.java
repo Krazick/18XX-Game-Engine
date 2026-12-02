@@ -43,6 +43,7 @@ public class Action {
 	public static final AttributeName AN_DATE_TIME = new AttributeName ("dateTime");
 	public static final AttributeName AN_LOCAL_DATE_TIME = new AttributeName ("localDateTime");
 	public static final AttributeName AN_PSG_CHECKSUM = new AttributeName ("psgChecksum");
+	public static final AttributeName AN_STATE_OF_ACTION = new AttributeName ("stateOfAction");
 	public static final ActorI.ActionStates NO_ROUND_TYPE = ActorI.ActionStates.NoRound;
 	public static final String NO_NAME = ">> NO ACTION NAME <<";
 	public static final String NO_ROUND_ID = ">> NO ROUND ID <<";
@@ -50,36 +51,38 @@ public class Action {
 	public static final String ACTION_NAME_SUFFIX = " Action";
 	public static final Action NO_ACTION = null;
 	public static final int NO_NUMBER = 0;
-	ActorI.ActionStates roundState;
-	protected ActorI actor;
+	int number;
 	String name;
 	String roundID;
 	List<Effect> effects;
+	ActorI actor;
+	ActorI.ActionStates roundType;
+	ActorI.StateOfAction stateOfAction;
 	boolean chainToPrevious;	// Chain this Action to Previous Action --
 							// If Undo This Action, Undo Previous Action as well - Default is FALSE;
-	int number;
 	LocalDateTime dateTime;
 	String psgChecksum;		// PSG (Previous Save Game) Checksum
-
+	
 	public Action () {
 		this (NO_NAME);
 	}
 
 	public Action (String aName) {
-		setValues (aName, NO_ROUND_TYPE, NO_ROUND_ID, ActorI.NO_ACTOR, NO_NUMBER);
+		setValues (aName, NO_ROUND_TYPE, NO_ROUND_ID, ActorI.NO_ACTOR, NO_NUMBER, 
+					ActorI.StateOfAction.NoState);
 	}
 
 	public Action (Action aAction) {
 		setValues (aAction.getName (), aAction.getRoundState (), aAction.getRoundID (), 
-					aAction.getActor (), aAction.getNumber ());
+					aAction.getActor (), aAction.getNumber (), aAction.getStateOfAction ());
 	}
 
 	public Action (ActorI.ActionStates aRoundType, String aRoundID, ActorI aActor) {
-		setValues (NO_NAME, aRoundType, aRoundID, aActor, NO_NUMBER);
+		setValues (NO_NAME, aRoundType, aRoundID, aActor, NO_NUMBER, ActorI.StateOfAction.NoState);
 	}
 
 	private void setValues (String aName, ActorI.ActionStates aRoundType, String aRoundID, 
-			ActorI aActor, int aNumber) {
+			ActorI aActor, int aNumber, ActorI.StateOfAction aStateOfAction) {
 		LocalDateTime tNow;
 		
 		tNow = LocalDateTime.now ();
@@ -90,6 +93,7 @@ public class Action {
 		setRoundType (aRoundType);
 		setRoundID (aRoundID);
 		setChainToPrevious (false);
+		setStateOfAction (aStateOfAction);
 		effects = new LinkedList<> ();
 	}
 	
@@ -101,6 +105,8 @@ public class Action {
 		String tPSGChecksum;
 		ActorI tActor;
 		ActorI.ActionStates tRoundType;
+		ActorI.StateOfAction tStateOfAction;
+		String tStateOfActionString;
 		boolean tChainToPrevious;
 		int tNumber;
 
@@ -117,10 +123,12 @@ public class Action {
 		tActorName = aActionNode.getThisAttribute (ActorI.AN_ACTOR_NAME);
 		tPSGChecksum = aActionNode.getThisAttribute (AN_PSG_CHECKSUM);
 		tChainToPrevious = aActionNode.getThisBooleanAttribute (AN_CHAIN_PREVIOUS);
+		tStateOfActionString = aActionNode.getThisAttribute (AN_STATE_OF_ACTION);
+		tStateOfAction = ActorI.StateOfAction.fromString (tStateOfActionString);
 		tActor = aGameManager.getActor (tActorName);
 		tRoundType = aGameManager.getRoundType (tRoundTypeString);
 
-		setValues (tActionName, tRoundType, tRoundID, tActor, tNumber);
+		setValues (tActionName, tRoundType, tRoundID, tActor, tNumber, tStateOfAction);
 
 		setChainToPrevious (tChainToPrevious);
 		if (tLongDateTime > NO_NUMBER) {
@@ -133,6 +141,10 @@ public class Action {
 		parseActionNode (aActionNode, aGameManager, tActionName, tNumber);
 	}
 	
+	public void setStateOfAction (ActorI.StateOfAction aStateOfAction) {
+		stateOfAction = aStateOfAction;
+	}
+	
 	public void setPSGChecksum (String aPSGChecksum) {
 		psgChecksum = aPSGChecksum;
 	}
@@ -143,6 +155,10 @@ public class Action {
 
 	private void setDateTime (LocalDateTime aDateTime) {
 		dateTime = aDateTime;
+	}
+	
+	public ActorI.StateOfAction getStateOfAction () {
+		return stateOfAction;
 	}
 	
 	public LocalDateTime getDateTime () {
@@ -400,7 +416,7 @@ public class Action {
 	}
 
 	public ActorI.ActionStates getRoundState () {
-		return roundState;
+		return roundType;
 	}
 
 	public void printActionReport (RoundManager aRoundManager) {
@@ -441,7 +457,7 @@ public class Action {
 		
 		tActorAbbrev = getActorAbbrev ();
 
-		tReport =  number + ". " + roundState + " " + roundID + ": " + tActorAbbrev + " performed " + name
+		tReport =  number + ". " + roundType + " " + roundID + ": " + tActorAbbrev + " performed " + name
 				+ " Chain to Previous [" + chainToPrevious + "]";
 		
 		return tReport;
@@ -505,7 +521,7 @@ public class Action {
 	}
 
 	public void setRoundType (ActorI.ActionStates aRoundType) {
-		roundState = aRoundType;
+		roundType = aRoundType;
 	}
 
 	public boolean undoAction (RoundManager aRoundManager) {

@@ -62,7 +62,6 @@ public class GameSupportHandler {
 		ServerHandler tServerHandler;
 		boolean tWaitForResponse;
 
-		// These 3 lines were disabled - Don't recall why I did that.
 		tWaitForResponse = true;
 		holdRequestTillReady ();
 		setWaitingForResponse (tWaitForResponse);

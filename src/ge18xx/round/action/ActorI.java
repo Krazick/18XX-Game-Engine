@@ -55,6 +55,41 @@ public interface ActorI {
 		}
 	}
 
+	public enum StateOfAction {
+		NoState ("No State"),
+		New ("New"),
+		Requeseted ("Requested"),
+		Pending ("Pending"),
+		Received ("Received"),
+		SentToAll ("Sent To All"),
+		Posted ("Posted"),
+		PostedToAll ("Posted To All");
+		
+		private String enumString;
+
+		StateOfAction (String aEnumString) {
+			enumString = aEnumString;
+		}
+
+		@Override
+		public String toString () {
+			return enumString;
+		}
+
+		public static StateOfAction fromString (String aStateOfAction) {
+			StateOfAction tFoundStateOfAction;
+
+			tFoundStateOfAction = StateOfAction.NoState;
+			for (StateOfAction tStateOfAction : StateOfAction.values ()) {
+				if (tStateOfAction.toString ().equalsIgnoreCase (aStateOfAction)) {
+					tFoundStateOfAction = tStateOfAction;
+				}
+			}
+			
+			return tFoundStateOfAction;
+		}
+	}
+	
 	//  Remember that if ActionStates are updated, need to update corresponding methods in GenericActor
 	//	to convert from the name to the specific state
 	
@@ -93,7 +128,7 @@ public interface ActorI {
 		FormationComplete ("Formation Complete", Arrays.asList (new String [] {"Loan Repayment", 
 											"Stock Value Calculation", "Nationalization"})),
 		
-		// Round States
+		// Round Types
 		NoRound ("No Round", "NR"),
 		StockRound (ge18xx.round.StockRound.NAME, "SR"),
 		OperatingRound (ge18xx.round.OperatingRound.NAME, "OR"), 
@@ -187,8 +222,9 @@ public interface ActorI {
 		}
 		
 		public static ActionStates fromString (String aActorState) {
-			ActionStates tFoundActorState = ActionStates.NoAction;
+			ActionStates tFoundActorState;
 
+			tFoundActorState = ActionStates.NoAction;
 			for (ActionStates tActorState : ActionStates.values ()) {
 				if (tActorState.toString ().equalsIgnoreCase (aActorState)) {
 					tFoundActorState = tActorState;

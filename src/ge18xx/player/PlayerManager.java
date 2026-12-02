@@ -74,7 +74,7 @@ public class PlayerManager implements XMLSaveGameI {
 
 	public enum STOCK_BUY_IN {
 		StockRound, AuctionRound, OperatingRound, FormationRound, ContractBidRound
-	} // Round a Stock Certificate was purchased
+	} // Round a Stock Certificate was obtained
 
 	GameManager gameManager;
 	StockRound stockRound;

@@ -125,6 +125,7 @@ public class ActionManager implements XMLSaveGameI {
 
 		if (gameManager.isNetworkGame ()) {
 			tActionNumberString = gameManager.requestGameSupport (JGameClient.REQUEST_ACTION_NUMBER);
+			// Server Must when it is called for Game Support it must HOLD everything else. 
 			tNewActionNumber = getActionNumberFrom (tActionNumberString);
 			if (tNewActionNumber > 0) {
 				actionNumber = tNewActionNumber;
@@ -205,17 +206,31 @@ public class ActionManager implements XMLSaveGameI {
 		boolean tAllNullEffects;
 		String tActionName;
 		String tActorName;
+		int tActionNumber;
+		ActorI.StateOfAction tStateOfAction;
 		
 		tAllNullEffects = aAction.allNullEffects ();
 		if (tAllNullEffects) {
 			logger.debug (aAction.getBriefActionReport () + " All Null Effects " + tAllNullEffects
 					+ " Last Action Number " + actionNumber);
 		} else {
-			setNewActionNumber (aAction);
+			tActionNumber = aAction.getNumber ();
 			tActionName = aAction.getName ();
-			tActorName = aAction.getName ();
-			logger.info ("Local Action # " + actionNumber + " Name " + tActionName + " From "
-					+ tActorName );
+			tActorName = aAction.getActorName ();
+
+			tStateOfAction = ActorI.StateOfAction.New;
+			aAction.setStateOfAction (tStateOfAction);
+			logger.info ("Local Action # " + tActionNumber + " Name " + tActionName + " From "
+					+ tActorName  + " Current State: " + aAction.getStateOfAction ());
+			
+			setNewActionNumber (aAction);
+			aAction.setStateOfAction (tStateOfAction);
+			tStateOfAction = ActorI.StateOfAction.Requeseted;
+			
+			tActionNumber = aAction.getNumber ();
+
+			logger.info ("Local Action # " + tActionNumber + " Name " + tActionName + " From "
+					+ tActorName  + " Current State: " + aAction.getStateOfAction ());
 			handleCaptureTime (aAction);
 			justAddAction (aAction);
 		}
@@ -377,7 +392,8 @@ public class ActionManager implements XMLSaveGameI {
 	public boolean sendActionToNetwork (Action aAction) {
 		String tXMLFormat;
 		boolean tAppendAction;
-		
+		ActorI.StateOfAction tStateOfAction;
+
 		// Note the 'getNotifyNetwork' in the Game Manager should be tested
 		// To prevent Applying Actions from a remote client would also send
 		// The action back out to the remote client causing an Infinite Loop
@@ -386,6 +402,14 @@ public class ActionManager implements XMLSaveGameI {
 			tXMLFormat = aAction.getXMLFormat (JGameClient.EN_GAME_ACTIVITY);
 			tXMLFormat = tXMLFormat.replaceAll (GUI.NEWLINE, GUI.EMPTY_STRING);
 			sendGameActivity (tXMLFormat, false);
+			
+			// TODO Test if the Server Accepted the Request, or sent back a HOLD
+			// IF HOLD, needs to queue it up, and notify client waiting.
+			tStateOfAction = ActorI.StateOfAction.Pending;
+			aAction.setStateOfAction (tStateOfAction);
+			logger.info ("Local Action # " + aAction.getNumber ()  + " Name " + aAction.getName () + " From "
+					+ aAction.getActorName ()   + " Current State: " + aAction.getStateOfAction ());
+
 			tAppendAction = true;
 		}
 		
