@@ -50,6 +50,7 @@ import genericMap.Cell;
 public class Tile implements Comparable<Object>, Cloneable {
 	public static final ElementName EN_TILE = new ElementName ("Tile");
 	public static final AttributeName AN_NUMBER = new AttributeName ("number");
+	public static final AttributeName AN_MAYFAIR_ID = new AttributeName ("mayfairID");
 	public static final AttributeName AN_TILE_NUMBER = new AttributeName ("tileNumber");
 	public static final AttributeName AN_TYPE = new AttributeName ("type");
 	public static final AttributeName AN_FIXED = new AttributeName ("fixed");
@@ -64,6 +65,7 @@ public class Tile implements Comparable<Object>, Cloneable {
 	int number;
 	int XCenter;
 	int YCenter;
+	String mayfairID;
 	TileName name;
 	TileType type;
 	Tracks tracks;
@@ -83,10 +85,20 @@ public class Tile implements Comparable<Object>, Cloneable {
 	}
 
 	public Tile (Tile aTile) {
-		int tLocation;
 		Centers tCenters;
+		String tMayfairID;
+		String tName;
+		int tLocation;
+		int tNumber;
+		int tTypeInt;
+		
 
-		setValues (aTile.getNumber (), aTile.getName (), aTile.getTypeInt ());
+		tNumber = aTile.getNumber ();
+		tName = aTile.getName ();
+		tTypeInt = aTile.getTypeInt ();
+		setValues (tNumber, tName, tTypeInt);
+		tMayfairID = aTile.getMayfairID ();
+		setMayfairID (tMayfairID);
 		tLocation = aTile.getTileNameLocation ();
 		setTileNameLocation (tLocation);
 		tCenters = aTile.getCenters ();
@@ -99,11 +111,13 @@ public class Tile implements Comparable<Object>, Cloneable {
 		int tTileTypeID;
 		boolean tFixed;
 		String tType;
+		String tMayfairID;
 		XMLNodeList tXMLNodeList;
 		
 		tracks = new Tracks ();
 		centers = new Centers ();
 		tNumber = aNode.getThisIntAttribute (AN_NUMBER);
+		tMayfairID = aNode.getThisAttribute (AN_MAYFAIR_ID);
 		tType = aNode.getThisAttribute (AN_TYPE);
 		tFixed = aNode.getThisBooleanAttribute (AN_FIXED);
 		name = TileName.NO_TILE_NAME;
@@ -112,6 +126,7 @@ public class Tile implements Comparable<Object>, Cloneable {
 		tXMLNodeList.parseXMLNodeList (aNode, TileName.EN_TILE_NAME, Track.EN_TRACK,
 						RevenueCenter.EN_REVENUE_CENTER);
 		setValues (tNumber, tTileTypeID);
+		setMayfairID (tMayfairID);
 		centers.setTileType (type);
 		centers.setEndOfTracks (tracks);
 		type.setFixed (tFixed);
@@ -942,10 +957,22 @@ public class Tile implements Comparable<Object>, Cloneable {
 	}
 
 	public void setValues (int aNumber, int aType) {
-		number = aNumber;
+		setNumber (aNumber);
 		type = new TileType (aType, false);
 	}
 
+	public void setNumber (int aNumber) {
+		number = aNumber;
+	}
+	
+	public void setMayfairID (String aMayfairID) {
+		mayfairID = aMayfairID;
+	}
+	
+	public String getMayfairID () {
+		return mayfairID;
+	}
+	
 	public void setXY (int aXc, int aYc) {
 		XCenter = aXc;
 		YCenter = aYc;
