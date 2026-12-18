@@ -186,6 +186,10 @@ public class TileName extends Feature implements Cloneable {
 
 	public void setValues (String aName, int aLocation) {
 		setLocation (aLocation);
+		setName (aName);
+	}
+	
+	public void setName (String aName) {
 		name = aName;
 	}
 }

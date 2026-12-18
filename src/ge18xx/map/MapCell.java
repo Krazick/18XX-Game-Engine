@@ -692,6 +692,10 @@ public class MapCell extends Cell implements Cloneable, Comparator<Object> {
 	public String getName () {
 		return baseTileName.getName ();
 	}
+	
+	public void setName (String aTileName) {
+		baseTileName.setName (aTileName);
+	}
 
 	/**
 	 * Get the MapCell that is the Neighbor to for this MapCell on the specified Location
