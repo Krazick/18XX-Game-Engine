@@ -67,9 +67,6 @@ public class AddMapTilesVEffect extends AddTilesVEffect {
 		MapCell tMapCell;
 		TileSet tTileSet;
 		GameTile tGameTile;
-		Tile tTile;
-		String tMapCellName;
-		String tTileName;
 		
 		tGameMap = aGameManager.getGameMap ();
 		tMapCell = tGameMap.getMapCellForID (mapCellID);
@@ -78,20 +75,34 @@ public class AddMapTilesVEffect extends AddTilesVEffect {
 		tTileSet = aGameManager.getTileSet ();
 		tGameTile = tTileSet.getGameTile (tileNumber);
 		if (tMapCell.isTileOnCell ()) {
-			System.out.println ("Tile is on CellID " + tMapCell.getID ());	
+			System.out.println ("Tile is on CellID " + tMapCell.getID ());
+			removeTile (tMapCell);
+			putTile (tMapCell, tGameTile);
 		} else {
-			tTile = tGameTile.getTile ();
-			tTileName = tTile.getName ();
-			tMapCellName = tMapCell.getName ();
-			if (tTileName != GUI.NULL_STRING) {
-				if (tMapCellName != GUI.NULL_STRING) {
-					if (!tTileName.equals (tMapCellName)) {
-						tMapCell.setName (tTileName);
-					}
+			putTile (tMapCell, tGameTile);
+		}
+	}
+
+	public void removeTile (MapCell aMapCell) {
+		aMapCell.removeTile ();
+	}
+	
+	public void putTile (MapCell aMapCell, GameTile aGameTile) {
+		Tile tTile;
+		String tMapCellName;
+		String tTileName;
+		
+		tTile = aGameTile.getTile ();
+		tTileName = tTile.getName ();
+		tMapCellName = aMapCell.getName ();
+		if (tTileName != GUI.NULL_STRING) {
+			if (tMapCellName != GUI.NULL_STRING) {
+				if (!tTileName.equals (tMapCellName)) {
+					aMapCell.setName (tTileName);
 				}
 			}
-			tMapCell.putTile (tTile, rotation);
 		}
+		aMapCell.putTile (tTile, rotation);
 	}
 	
 	/**

@@ -30,11 +30,12 @@ public class TileType implements Cloneable, LoadableXMLI {
 	public static final int OCEAN = 8;
 	public static final int PURPLE = 9;
 	public static final int CLEAR = 10;
+	public static final int OTHER = 11;
 	public static final int MIN_TYPE = NO_TYPE;
-	public static final int MAX_TYPE = CLEAR;
-	public static final int HIGHLIGHT_ADDITION = 10;
+	public static final int MAX_TYPE = OTHER;
+//	public static final int HIGHLIGHT_ADDITION = 10;
 	public static String NAMES[] = { "NO TYPE", "Yellow", "Green", "Grey", "Brown",
-			"Red Off Board", "Red-Brown", "Ocean Ferry", "Ocean", "Purple", "Clear"};
+			"Red Off Board", "Red-Brown", "Ocean Ferry", "Ocean", "Purple", "Clear", "Other"};
 	static Paint [] [] paints = null;
 
 	int type;
@@ -166,7 +167,7 @@ public class TileType implements Cloneable, LoadableXMLI {
 		int tType;
 
 		tType = NO_TYPE;
-		for (tIndex = MIN_TYPE; tIndex < MAX_TYPE; tIndex++) {
+		for (tIndex = MIN_TYPE; tIndex <= MAX_TYPE; tIndex++) {
 			if (aName.equals (NAMES [tIndex])) {
 				tType = tIndex;
 			}

@@ -571,9 +571,11 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		tY = tYoffset - tHexHeight;
 		tIndex = 0;
 		for (GameTile tGameTile : gameTiles) {
-			tGameTile.setXY (tX, tY);
 			tTile = tGameTile.getTile ();
-			if (tTile != Tile.NO_TILE) {
+			if (tTile == Tile.NO_TILE) {
+				tGameTile.setTileNumber (Tile.NOT_A_TILE);
+			} else {
+				tGameTile.setXY (tX, tY);
 				if (showThisTile (tTile)) {
 					setBackgroundForTile (aGraphics, tX, tY, tHexWidth, tHexHeight, tGameTile);
 					drawThisTile (aGraphics, tX, tY, tYNumOffset, tHexWidth, tHexHeight, tTile, tGameTile);

@@ -732,7 +732,11 @@ public class MapCell extends Cell implements Cloneable, Comparator<Object> {
 		
 		tFoundRevenueCenter = RevenueCenter.NO_CENTER;
 		if (isTileOnCell ()) {
-			tFoundRevenueCenter = tile.getCenterAt (aCenterIndex);
+			if (tile != Tile.NO_TILE) {
+				tFoundRevenueCenter = tile.getCenterAt (aCenterIndex);
+			} else {
+				tFoundRevenueCenter = RevenueCenter.NO_CENTER;
+			}
 		} else {
 			tFoundRevenueCenter = centers.get (aCenterIndex);
 		}
@@ -745,7 +749,11 @@ public class MapCell extends Cell implements Cloneable, Comparator<Object> {
 
 		tFoundRevenueCenter = RevenueCenter.NO_CENTER;
 		if (isTileOnCell ()) {
-			tFoundRevenueCenter = tile.getCenterAtLocation (aLocation);
+			if (tile != Tile.NO_TILE) {
+				tFoundRevenueCenter = tile.getCenterAtLocation (aLocation);
+			} else {
+				tFoundRevenueCenter = RevenueCenter.NO_CENTER;
+			}
 		} else {
 			tFoundRevenueCenter = centers.getRevenueCenterAtLocation (aLocation);
 		}
@@ -757,7 +765,11 @@ public class MapCell extends Cell implements Cloneable, Comparator<Object> {
 		int tRevenueCenterCount;
 		
 		if (isTileOnCell ()) {
-			tRevenueCenterCount = tile.getCenterCount ();
+			if (tile != Tile.NO_TILE) {
+				tRevenueCenterCount = tile.getCenterCount ();
+			} else {
+				tRevenueCenterCount = 0;
+			}
 		} else {
 			tRevenueCenterCount = centers.size ();
 		}
@@ -1059,7 +1071,7 @@ public class MapCell extends Cell implements Cloneable, Comparator<Object> {
 		boolean tIsTileOnCell;
 		
 		if (tile == Tile.NO_TILE) {
-			if (tileNumber == 0) {
+			if (tileNumber == Tile.NOT_A_TILE) {
 				tIsTileOnCell = false;
 			} else {
 				tIsTileOnCell = true;
@@ -1604,8 +1616,10 @@ public class MapCell extends Cell implements Cloneable, Comparator<Object> {
 		tRevenueCenter = getRevenueCenter (0);
 		tIsInSelectable = gameMap.mapCellIsInSelectableSMC (this) || selected;
 		if (isTileOnCell ()) {
-			tTileName = tile.getName ();
-			drawMapCellWithTile (aGraphics, aHex, tIsInSelectable, tXoffset, tYoffset);
+			if (tile != Tile.NO_TILE) {
+				tTileName = tile.getName ();
+				drawMapCellWithTile (aGraphics, aHex, tIsInSelectable, tXoffset, tYoffset);
+			}
 		} else {
 			drawEmptyMapCell (aGraphics, aHex, tIsInSelectable, tXoffset, tYoffset);
 		}
