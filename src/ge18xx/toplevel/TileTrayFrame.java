@@ -35,9 +35,10 @@ public class TileTrayFrame extends XMLFrame {
 		
 		buildTileTrayScrollPanel ();
 		tScaleSlider = buildScaleSlider (SwingConstants.VERTICAL, tileSet);
+		setScaleSlider (tScaleSlider);
 		
 		add (tScaleSlider, BorderLayout.WEST);
-		setScaleSlider (tScaleSlider);
+		
 		updateFrame ();
 	}
 

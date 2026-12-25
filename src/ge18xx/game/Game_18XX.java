@@ -64,6 +64,7 @@ import org.apache.logging.log4j.Logger;
 
 import log4j2.plugins.LoggerLookup;
 import swingTweaks.KButton;
+import tilesDesigner.TileDesignerFrame;
 
 // TODO -- Create an abstract Super Class that is "GameEngineFrame" that has non-specific objects
 // the Game_18XX Class that extends the GameEngineFrame,
@@ -82,6 +83,7 @@ public class Game_18XX extends XMLFrame {
 	public static final String NO_PATH = null;
 	public final String DATA_URL_BASE = "DataURLBase";
 	protected ResourceBundle resourceBundle;
+	protected TileDesignerFrame tileDesignerFrame;
 	protected AboutBox aboutBox;
 	protected JMenu fileMenu;
 	protected JMenu gameMenu;
@@ -89,7 +91,8 @@ public class Game_18XX extends XMLFrame {
 	protected Action exitAction, undoAction, cutAction, copyAction;
 	protected Action pasteAction, clearAction, selectAllAction, userPreferencesAction;
 	protected Action selectGameAction, showActionReportFrameAction, showPlayerInputAction;
-
+	protected Action tileDesignerAction;
+	
 	// Game18XX Specific Menu Actions
 	protected Action showMapAction;
 	protected Action showMarketAction;
@@ -604,11 +607,16 @@ public class Game_18XX extends XMLFrame {
 		tMenuIndex = addGameMenu (tMenuIndex, resendLastActions);
 		tMenuIndex = addGameMenu (tMenuIndex, undoLastAction);
 
+		tMenuIndex = addGameMenu (tMenuIndex, tileDesignerAction);
+
 		for (tMenuItemIndex = 0; tMenuItemIndex < tMenuItemCount; tMenuItemIndex++) {
 			gameMenuItems [tMenuItemIndex].setEnabled (false);
 			gameMenu.add (gameMenuItems [tMenuItemIndex]);
 		}
 		mainMenuBar.add (gameMenu);
+		
+		gameMenuItems [tMenuItemCount - 1].setEnabled (true);
+
 	}
 
 	private int addGameMenu (int aMenuIndex, Action aMenuAction) {
@@ -648,6 +656,10 @@ public class Game_18XX extends XMLFrame {
 				resourceBundle.getString ("showActionReportFrameItem"), null);
 		resendLastActions = new resendLastActionsClass (resourceBundle.getString ("resendLastActions"), null);
 		undoLastAction = new undoLastActionClass (resourceBundle.getString ("undoLastAction"), null);
+
+		tileDesignerAction = new tileDesignerActionClass (
+				resourceBundle.getString ("tileDesignerItem"), null);
+
 	}
 
 	private void setupGenericActions (int aShortcutKeyMask) {
@@ -1050,6 +1062,21 @@ public class Game_18XX extends XMLFrame {
 		@Override
 		public void actionPerformed (ActionEvent e) {
 			gameManager.resendLastActions ();
+		}
+	}
+
+	public class tileDesignerActionClass extends AbstractAction {
+		private static final long serialVersionUID = 1L;
+
+		public tileDesignerActionClass (String text, KeyStroke shortcut) {
+			super (text);
+			putValue (ACCELERATOR_KEY, shortcut);
+		}
+
+		@Override
+		public void actionPerformed (ActionEvent e) {
+			tileDesignerFrame = new TileDesignerFrame ("Tile Designer", gameManager);
+			
 		}
 	}
 

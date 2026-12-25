@@ -27,7 +27,7 @@ public class MyResources extends ListResourceBundle {
 			{ "clearItem", "Clear" }, { "selectAllItem", "Select All" }, { "gameMenu", "Game" },
 			
 			// Game Specific Resources
-			{ "MenuItemCount", "12"},
+			{ "MenuItemCount", "13"},
 			{ "message", "18xx Game Engine" },
 			{ "showMapItem", "Show Map" },
 			{ "showMarketItem", "Show Market" },
@@ -45,6 +45,7 @@ public class MyResources extends ListResourceBundle {
 			{ "showChatClientItem", "Show Chat Client" },
 			{ "resendLastActions", "Resend Last Action(s)" },
 			{ "undoLastAction", "Undo Last Action" },
+			{ "tileDesignerItem", "Show Tile Designer Frame" },
 			
 			{ "frameTitle", "18XX Game Engine" },
 			{ "configDir", "" },
