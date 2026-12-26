@@ -64,7 +64,9 @@ public class BuyPrivateFrame extends BuyItemFrame implements ActionListener {
 	}
 
 	private void updateInfo () {
-		int tLowPrice, tHighPrice, tCertPrice;
+		int tLowPrice;
+		int tHighPrice;
+		int tCertPrice;
 		String tDescription;
 		int tShareTreasury;
 

@@ -451,6 +451,7 @@ public class AuditFrame extends XMLFrame implements ItemListener, ActionListener
 
 	private void refreshAuditTable (ItemEvent aItemEvent) {
 		JComboBox<String> tThisComboBox;
+		
 		boolean tIsPlayer;
 
 		tIsPlayer = false;

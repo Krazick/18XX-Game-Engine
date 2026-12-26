@@ -241,7 +241,7 @@ public class BuyItemFrame extends JFrame implements KeyListener {
 			tPrice = tPrice.substring (1);
 		}
 		tPrice = tPrice.trim ();
-		if (tPrice.equals ("")) {
+		if (tPrice.equals (GUI.EMPTY_STRING)) {
 			tGetPrice = 0;
 		} else {
 			try {
