@@ -91,7 +91,7 @@ public class Game_18XX extends XMLFrame {
 	protected Action exitAction, undoAction, cutAction, copyAction;
 	protected Action pasteAction, clearAction, selectAllAction, userPreferencesAction;
 	protected Action selectGameAction, showActionReportFrameAction, showPlayerInputAction;
-	protected Action tileDesignerAction;
+	protected tileDesignerActionClass tileDesignerAction;
 	
 	// Game18XX Specific Menu Actions
 	protected Action showMapAction;
@@ -659,7 +659,7 @@ public class Game_18XX extends XMLFrame {
 
 		tileDesignerAction = new tileDesignerActionClass (
 				resourceBundle.getString ("tileDesignerItem"), null);
-
+		tileDesignerAction.setTileDesignerGame18XX (this);
 	}
 
 	private void setupGenericActions (int aShortcutKeyMask) {
@@ -1067,16 +1067,23 @@ public class Game_18XX extends XMLFrame {
 
 	public class tileDesignerActionClass extends AbstractAction {
 		private static final long serialVersionUID = 1L;
-
+		Game_18XX game18XX;
+		
 		public tileDesignerActionClass (String text, KeyStroke shortcut) {
 			super (text);
 			putValue (ACCELERATOR_KEY, shortcut);
 		}
 
+		public void setTileDesignerGame18XX (Game_18XX aGame18XX) {
+			game18XX = aGame18XX;
+		}
+		
 		@Override
 		public void actionPerformed (ActionEvent e) {
 			tileDesignerFrame = new TileDesignerFrame ("Tile Designer", gameManager);
-			
+			if (tileDesignerFrame != XMLFrame.NO_XML_FRAME) {
+				tileDesignerFrame.setGame_18XX (game18XX);
+			}
 		}
 	}
 
