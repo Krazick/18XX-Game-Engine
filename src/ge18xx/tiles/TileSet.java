@@ -994,6 +994,10 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		clearAllSelected ();
 	}
 
+	public int getGameTilesCount ( ) {
+		return gameTiles.size ();
+		
+	}
 	public int getTileCountToShow () {
 		int tTileCount;
 		int tTotalCount;
@@ -1016,9 +1020,17 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		return tTileCount;
 	}
 
+	public void setSetName (String aSetName) {
+		setName = aSetName;
+	}
+	
+	public String getSetName () {
+		return setName;
+	}
+	
 	public void setValues (String aSetName) {
 		gameTiles = new LinkedList<> ();
-		setName = aSetName;
+		setSetName (aSetName);
 		addMouseListener (this);
 		addMouseMotionListener (this);
 		setSingleTileSelect (false);

@@ -32,22 +32,44 @@ public class TileDefinitionFrame extends XMLFrame {
 	public TileDefinitionFrame (String aFrameName, TileTrayFrame aTileTrayFrame, GameManager aGameManager) {
 		super (aFrameName, aGameManager);
 		JScrollPane scrollPane;
-
-		tileSet = new TileSet (aTileTrayFrame);
+		TileSet tTileSet;
+		
+		tTileSet = new TileSet (aTileTrayFrame);
+		setTileSet (tTileSet);
+		
 		scrollPane = new JScrollPane ();
 		scrollPane.setViewportView (tileSet);
 		scrollPane.setPreferredSize (new Dimension (300, 300));
 		add (scrollPane, BorderLayout.CENTER);
 	}
 
+	public TileDefinitionFrame (String aFrameName, TileSet aTileSet, String aURLBase) {
+		setTileSet (aTileSet);
+	}
+	
 	public String [] getAllTileSetNames () {
 		return allTileSetNames;
 	}
 
+	public void setTileSet (TileSet aTileSet) {
+		tileSet = aTileSet;
+	}
+	
 	public TileSet getTileSet () {
 		return tileSet;
 	}
 
+	public void loadAllTileDefinitions (String aURLBase) {
+		TileSet tTDTileSet;
+		String tTileSetName;
+		XMLDocument tXMLDocument;
+
+		tTileSetName = tileSet.getSetName ();
+		tXMLDocument = readXMLfromURL (aURLBase, tTileSetName);
+		tTDTileSet = loadATileDefinitionSet (tXMLDocument);
+		tileSet.copyTileDefinitions (tTDTileSet);
+	}
+	
 	public void loadAllTileDefinitions (String aURLBase, TileTrayFrame aTileTrayFrame) {
 		TileSet tTDTileSet;
 		XMLDocument tXMLDocument;
