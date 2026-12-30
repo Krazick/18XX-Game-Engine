@@ -20,6 +20,7 @@ import javax.swing.event.ChangeListener;
 
 import ge18xx.game.GameManager;
 import ge18xx.game.Game_18XX;
+import ge18xx.tiles.GameTile;
 import ge18xx.tiles.Tile;
 import ge18xx.tiles.TileSet;
 import ge18xx.toplevel.TileDefinitionFrame;
@@ -174,7 +175,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		tScaleSlider.setMinorTickSpacing (1);
 		tScaleSlider.setPaintTicks (true);
 		tScaleSlider.setPaintLabels (true);
-
+		
 		return tScaleSlider;
 	}
 
@@ -233,6 +234,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		String tTileSet;
 		
 		tTileSet = getSelectedTileSet ();
+
 		setTileSet (tTileSet);
 	}
 
@@ -261,24 +263,36 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 
 	public void loadATileSet () {
 		TileDefinitionFrame tTileDefinitionFrame;
-		String tURLBase;
+//		String tURLBase;
 		String tBaseDirName;
+		String tDirection;
+		int tHexScale;
 		Tile tTile;
 		
 		System.out.println ("Ready to Load " + tileSetName + " Tiles and find Tile #" + tileNumber);
 		
+		tDirection = "NS";
+		tHexScale = 8;
 		tileSet = new TileSet (tileSetName);
+		tileSet.setHex (tDirection, tHexScale);
+		tileSet.setSingleTileNumber (tileNumber);
 		tileSet.setShowAllTiles (true);
 		
-		tURLBase = game18XXFrame.getURLBase ();
-		tTileDefinitionFrame = new TileDefinitionFrame ("TD Frame", tileSet, tURLBase);
-		tTile = loadTilesFromURLBase (tTileDefinitionFrame, tURLBase);
+//		tURLBase = game18XXFrame.getURLBase ();
+//		tTileDefinitionFrame = new TileDefinitionFrame ("TD Frame", tileSet, tURLBase);
+//		tTile = loadTilesFromURLBase (tTileDefinitionFrame, tURLBase);
 
 		tBaseDirName = game18XXFrame.getLocalXMLBaseDirectory ();
+		tTileDefinitionFrame = new TileDefinitionFrame ("TD Frame", tileSet, tBaseDirName);
 		tTile = loadTilesFromLocalBase (tTileDefinitionFrame, tBaseDirName);
 		if (tTile != Tile.NO_TILE) {
 			tTile.printlog ();
 		}
+		loadOneTileOfEach ();
+		
+		buildScrollPane (tileSet);
+		updateFrame ();
+//		designerDrawJPanel.add (tileSet);
 	}
 
 	public Tile loadTilesFromLocalBase (TileDefinitionFrame aTileDefinitionFrame, String aBaseDirName) {
@@ -307,5 +321,19 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
 		
 		return tTile;
+	}
+	
+	public void loadOneTileOfEach () {
+		int tCountOfTiles;
+		int tTileIndex;
+		int tTileNumber;
+		GameTile tGameTile;
+		
+		tCountOfTiles = tileSet.getGameTilesCount ();
+		for (tTileIndex = 0; tTileIndex < tCountOfTiles; tTileIndex++) {
+			tGameTile = tileSet.getGameTileAt (tTileIndex);
+			tTileNumber = tGameTile.getTileNumber ();
+			tileSet.addTile (tTileNumber, 1, true);
+		}
 	}
 }
