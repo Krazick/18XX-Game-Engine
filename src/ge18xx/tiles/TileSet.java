@@ -37,6 +37,7 @@ import geUtilities.xml.ElementName;
 import geUtilities.xml.LoadableXMLI;
 import geUtilities.xml.XMLDocument;
 import geUtilities.xml.XMLElement;
+import geUtilities.xml.XMLFrame;
 import geUtilities.xml.XMLNode;
 import geUtilities.xml.XMLNodeList;
 import geUtilities.GUI;
@@ -64,6 +65,7 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 	String setName;
 	protected Hex18XX hex;
 	protected String direction;
+	int singleTileNumber;
 	boolean showAllTiles; 		// Set true to show all Tiles in Tile Tray
 	boolean singleTileSelect; 	// Set true if in mode to select a SINGLE Tile, selecting a different one
 								// should unselect ALL and leave only the single tile selected.
@@ -77,17 +79,23 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		tileTrayFrame = aTileTrayFrame;
 		tileTrayFrame.addComponentListener (this);
 		setShowAllTiles (false);
+		setSingleTileNumber (Tile.NOT_A_TILE);
 	}
 
 	public TileSet (String aSetName) {
 		setValues (aSetName);
 		setShowAllTiles (false);
+		setSingleTileNumber (Tile.NOT_A_TILE);
 	}
 	
 	public void setShowAllTiles (boolean aShowAllTiles) {
 		showAllTiles = aShowAllTiles;
 	}
 
+	public void setSingleTileNumber (int aSingleTileNumber) {
+		singleTileNumber = aSingleTileNumber;
+	}
+	
 	/** Listen to the slider. */
 	@Override
 	public void stateChanged (ChangeEvent aEvent) {
@@ -104,7 +112,11 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 	public boolean scaleSliderIsVisible  () {
 		boolean tScaleSliderIsVisible;
 		
-		tScaleSliderIsVisible = tileTrayFrame.scaleSliderIsVisible ();
+		if (tileTrayFrame == XMLFrame.NO_XML_FRAME) {
+			tScaleSliderIsVisible = true;
+		} else {
+			tScaleSliderIsVisible = tileTrayFrame.scaleSliderIsVisible ();
+		}
 		
 		return tScaleSliderIsVisible;
 	}
@@ -278,6 +290,14 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		return tAllTileDefinitions;
 	}
 
+	public GameTile getGameTileAt (int aTileIndex) {
+		GameTile tGameTile;
+		
+		tGameTile = gameTiles.get (aTileIndex);
+		
+		return tGameTile;
+	}
+	
 	public GameTile getGameTile (int aTileNumber) {
 		Iterator<GameTile> tIterator = gameTiles.iterator ();
 		GameTile tGameTile;
@@ -549,8 +569,53 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		return tHexWidth;
 	}
 	
+	/**
+	 * Determine if we need to paint a single Tile, or all of the Tiles in the TileSet
+	 * 
+	 */
+	
 	@Override
 	public void paintComponent (Graphics aGraphics) {
+		super.paintComponent (aGraphics);
+		if (singleTileNumber == Tile.NOT_A_TILE) {
+			paintAllTiles (aGraphics);
+		} else {
+			paintSingleTile (aGraphics);
+		}
+	}
+	
+	public void paintSingleTile (Graphics aGraphics) {
+		int tX;
+		int tY;
+		int tXoffset;
+		int tYoffset;
+		int tYNumOffset;
+		int tHexHeight;
+		int tHexWidth;
+		Tile tTile;
+
+		tHexWidth = hexGetWidth ();
+		tXoffset = Double.valueOf (tHexWidth * 2.25).intValue ();
+		tYoffset = hex.getYd () * 2 + 25;
+		tYNumOffset = hex.getYd () + 17;
+		tHexHeight = hex.getYd () + 5;
+		tX = tXoffset - tHexWidth;
+		tY = tYoffset - tHexHeight;
+		for (GameTile tGameTile : gameTiles) {
+			tTile = tGameTile.getTile ();
+			if (tTile != Tile.NO_TILE) {
+				if (tTile.getNumber () == singleTileNumber) {
+					tGameTile.setXY (tX, tY);
+					if (showThisTile (tTile)) {
+						setBackgroundForTile (aGraphics, tX, tY, tHexWidth, tHexHeight, tGameTile);
+						drawThisTile (aGraphics, tX, tY, tYNumOffset, tHexWidth, tHexHeight, tTile, tGameTile);
+					}
+				}
+			}
+		}
+	}
+		
+	public void paintAllTiles (Graphics aGraphics) {
 		int tX;
 		int tY;
 		int tXoffset;
@@ -561,7 +626,7 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		int tHexWidth;
 		Tile tTile;
 
-		super.paintComponent (aGraphics);
+		
 		tHexWidth = hexGetWidth ();
 		tXoffset = Double.valueOf (tHexWidth * 2.25).intValue ();
 		tYoffset = hex.getYd () * 2 + 25;
@@ -1103,10 +1168,14 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		int tFrameWidth;
 		int tScaleSliderWidth;
 		
-		tHexWidth = hexGetWidth ();
-		tFrameWidth = tileTrayFrame.getWidth ();
-		tScaleSliderWidth = getScaleSliderWidth ();
-		tTilesPerRow = Double.valueOf ((tFrameWidth - 10 - tScaleSliderWidth)/(tHexWidth * 2.25)).intValue ();
+		if (tileTrayFrame == XMLFrame.NO_XML_FRAME) {
+			tTilesPerRow = 1;
+		} else {
+			tHexWidth = hexGetWidth ();
+			tFrameWidth = tileTrayFrame.getWidth ();
+			tScaleSliderWidth = getScaleSliderWidth ();
+			tTilesPerRow = Double.valueOf ((tFrameWidth - 10 - tScaleSliderWidth)/(tHexWidth * 2.25)).intValue ();
+		}
 		setTilesPerRow (tTilesPerRow);
 		
 		return tTilesPerRow;
