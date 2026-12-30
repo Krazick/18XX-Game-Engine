@@ -1,6 +1,7 @@
 package tilesDesigner;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -41,14 +42,16 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	private static final long serialVersionUID = 1L;
 	public static final String BASE_TITLE = "Tile Designer";
 	public static final XMLFrame NO_TILE_TRAY_FRAME = null;
-	public static final String LOAD_TILE_ACTION = "Load Tile";
+	public static final String LOAD_TILES_ACTION = "Load Tiles";
 	JSlider scaleSlider;
 	JComboBox<String> tileSetComboBox;
 	JLabel tileSetLabel;
 	JLabel tileNumberLabel;
 	JTextField tileNumberTextField;
-	KButton loadTileButton;
+	KButton loadTilesButton;
 	JPanel designerJPanel;
+	JPanel designerDetailsJPanel;
+	JPanel designerDrawJPanel;
 
 	int tileNumber;
 	String tileSetName;
@@ -59,53 +62,76 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		super (aFrameName, aGameManager);
 		
 		JSlider tScaleSlider;
+		String [] tTileSets = {"Yellow", "Green", "Brown", "Grey", "Other"};
+
+		
+		designerJPanel = new JPanel (true);
+		designerJPanel.setLayout (new BoxLayout (designerJPanel, BoxLayout.Y_AXIS));
+		designerJPanel.setMinimumSize (new Dimension (700, 1000));
+		designerJPanel.setMaximumSize (new Dimension (1000, 1000));
+		designerDrawJPanel = new JPanel (true);
+		
+		buildDesignerDetailsJPanel (tTileSets);
+
+		tScaleSlider = buildScaleSlider (SwingConstants.VERTICAL, this);
+		buildDesignerDrawJPanel (tScaleSlider);
+		getAndSetTileSet ();
+		
+		designerJPanel.add (designerDetailsJPanel);
+		designerJPanel.add (designerDrawJPanel);
+		add (designerJPanel);
+		
+		setSize (new Dimension (600, 600));
+
+		updateFrame ();
+	}
+	
+	public void buildDesignerDetailsJPanel (String [] aTileSets) {
 		JLabel tTileNumberLabel;
 		JTextField tTileNumber;
 		JLabel tTileSetLabel;
 		JComboBox<String> tTileSetComboBox;
-		String [] tTileSets = {"Yellow", "Green", "Brown", "Grey", "Other"};
+		
+		designerDetailsJPanel = new JPanel ();
+		designerDetailsJPanel.setMinimumSize (new Dimension (600, 300));
+		designerDetailsJPanel.setMaximumSize (new Dimension (900, 600));
 
-		setMinimumSize (new Dimension (600, 300));
-		setMaximumSize (new Dimension (700, 500));
-		
-		designerJPanel = new JPanel (true);
-		designerJPanel.setLayout (new BoxLayout (designerJPanel, BoxLayout.X_AXIS));
-
-		tScaleSlider = buildScaleSlider (SwingConstants.VERTICAL, this);
-		
-		designerJPanel.add (tScaleSlider, BorderLayout.WEST);
-		setScaleSlider (tScaleSlider);
-		
 		tTileSetLabel = new JLabel ("Tile Set: ");
 		setTileSetLabel (tTileSetLabel);
-		designerJPanel.add (tileSetLabel);
+		designerDetailsJPanel.add (tileSetLabel);
 	
-		tTileSetComboBox = new JComboBox<String> (tTileSets);
+		tTileSetComboBox = new JComboBox<String> (aTileSets);
 		setTileSetComboBox (tTileSetComboBox);
 		tileSetComboBox.addItemListener (this);
 		
-		designerJPanel.add (tileSetComboBox);
-
+		designerDetailsJPanel.add (tileSetComboBox);
 		
 		tTileNumberLabel = new JLabel ("Tile Number: ");
 		setTileNumberLabel (tTileNumberLabel);
-		designerJPanel.add (tileNumberLabel);
+		designerDetailsJPanel.add (tileNumberLabel);
 		
 		tTileNumber = new JTextField ();
 		setTileNumberField (tTileNumber);
 		tileNumberTextField.setColumns (10);
 		tileNumberTextField.setMaximumSize (tileNumberTextField.getPreferredSize ());
 		tileNumberTextField.setEnabled (true);
-		designerJPanel.add (tileNumberTextField);
+		designerDetailsJPanel.add (tileNumberTextField);
 
-		loadTileButton = new KButton ("Load Tile");
-		loadTileButton.setActionCommand (LOAD_TILE_ACTION);
-		loadTileButton.addActionListener (this);
+		loadTilesButton = new KButton ("Load Tiles");
+		loadTilesButton.setActionCommand (LOAD_TILES_ACTION);
+		loadTilesButton.addActionListener (this);
 		
-		designerJPanel.add (loadTileButton);
-		getAndSetTileSet ();
-		add (designerJPanel);
-		updateFrame ();
+		designerDetailsJPanel.add (loadTilesButton);
+		designerDetailsJPanel.setBackground (Color.GREEN);
+	}
+	
+	public void buildDesignerDrawJPanel (JSlider aScaleSlider) {
+		setScaleSlider (aScaleSlider);
+		designerDrawJPanel.add (aScaleSlider, BorderLayout.WEST);
+		designerDrawJPanel.setMinimumSize (new Dimension (600, 300));
+		designerDrawJPanel.setMaximumSize (new Dimension (900, 600));
+
+		designerDrawJPanel.setBackground (Color.YELLOW);
 	}
 
 	public void setGame_18XX (Game_18XX aGame18XXFrame) {
@@ -205,6 +231,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 
 	public void getAndSetTileSet () {
 		String tTileSet;
+		
 		tTileSet = getSelectedTileSet ();
 		setTileSet (tTileSet);
 	}
@@ -217,9 +244,9 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		
 		tActionCommand = aActionEvent.getActionCommand ();
 		
-		if (tActionCommand.equals (LOAD_TILE_ACTION)) {
+		if (tActionCommand.equals (LOAD_TILES_ACTION)) {
 			tTileNumberTextValue = tileNumberTextField.getText ();
-			System.out.println ("Load Tile Button was hit for Tile # " + tTileNumberTextValue);
+			System.out.println ("Load Tiles Button was hit for Tile # " + tTileNumberTextValue);
 			
 			try {
 				tGetTileNumber = Integer.parseInt (tTileNumberTextValue);
@@ -238,31 +265,47 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		String tBaseDirName;
 		Tile tTile;
 		
-		System.out.println ("Ready to Load " + tileSetName + " Tile #" + tileNumber);
+		System.out.println ("Ready to Load " + tileSetName + " Tiles and find Tile #" + tileNumber);
 		
 		tileSet = new TileSet (tileSetName);
 		tileSet.setShowAllTiles (true);
 		
 		tURLBase = game18XXFrame.getURLBase ();
 		tTileDefinitionFrame = new TileDefinitionFrame ("TD Frame", tileSet, tURLBase);
-		tTileDefinitionFrame.loadAllTileDefinitions (tURLBase);
-
-		System.out.println ("Tile Defintion Frame created and Tiles Loaded Base URL [" +
-					tURLBase + "]");
-		
-		tTile = tileSet.getTile (tileNumber);
-		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
+		tTile = loadTilesFromURLBase (tTileDefinitionFrame, tURLBase);
 
 		tBaseDirName = game18XXFrame.getLocalXMLBaseDirectory ();
-		tTileDefinitionFrame.loadAllLocalTileDefinitions (tBaseDirName);
-
-		System.out.println ("Tile Defintion Frame created and Tiles Loaded from Base Local Dir [" +
-				tBaseDirName + "]");
-		
-		tTile = tileSet.getTile (tileNumber);
-		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
+		tTile = loadTilesFromLocalBase (tTileDefinitionFrame, tBaseDirName);
 		if (tTile != Tile.NO_TILE) {
 			tTile.printlog ();
 		}
+	}
+
+	public Tile loadTilesFromLocalBase (TileDefinitionFrame aTileDefinitionFrame, String aBaseDirName) {
+		Tile tTile;
+		
+		aTileDefinitionFrame.loadAllLocalTileDefinitions (aBaseDirName);
+
+		System.out.println ("Tile Defintion Frame created and Tiles Loaded from Base Local Dir [" +
+				aBaseDirName + "]");
+		
+		tTile = tileSet.getTile (tileNumber);
+		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
+		
+		return tTile;
+	}
+
+	public Tile loadTilesFromURLBase (TileDefinitionFrame aTileDefinitionFrame, String aURLBase) {
+		Tile tTile;
+		
+		aTileDefinitionFrame.loadAllTileDefinitions (aURLBase);
+
+		System.out.println ("Tile Defintion Frame created and Tiles Loaded Base URL [" +
+					aURLBase + "]");
+		
+		tTile = tileSet.getTile (tileNumber);
+		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
+		
+		return tTile;
 	}
 }
