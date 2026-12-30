@@ -678,6 +678,14 @@ public class Game_18XX extends XMLFrame {
 		exitAction = new exitActionClass (resourceBundle.getString ("exitItem"),
 				KeyStroke.getKeyStroke (KeyEvent.VK_Q, aShortcutKeyMask));
 	}
+	
+	public String getLocalXMLBaseDirectory () {
+		String aBaseDirectory;
+
+		aBaseDirectory = "/Users/marksmith/git/Krazick.github.io/18XX-Game-Engine-XML/XML/";
+		
+		return aBaseDirectory;
+	}
 
 	public void createGameSet () {
 		if (loadGameSet ()) {

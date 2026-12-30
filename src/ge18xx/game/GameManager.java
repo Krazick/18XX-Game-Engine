@@ -1627,7 +1627,7 @@ public class GameManager extends GameEngineManager implements NetworkGameSupport
 		String aBaseDirectory;
 
 		aBaseDirectory = "18XX XML Data" + File.separator;
-
+		
 		return aBaseDirectory;
 	}
 

@@ -235,6 +235,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	public void loadATileSet () {
 		TileDefinitionFrame tTileDefinitionFrame;
 		String tURLBase;
+		String tBaseDirName;
 		Tile tTile;
 		
 		System.out.println ("Ready to Load " + tileSetName + " Tile #" + tileNumber);
@@ -246,8 +247,17 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		tTileDefinitionFrame = new TileDefinitionFrame ("TD Frame", tileSet, tURLBase);
 		tTileDefinitionFrame.loadAllTileDefinitions (tURLBase);
 
-		System.out.println ("Tile Defintion Frame created and Tiles Loaded URL [" +
+		System.out.println ("Tile Defintion Frame created and Tiles Loaded Base URL [" +
 					tURLBase + "]");
+		
+		tTile = tileSet.getTile (tileNumber);
+		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
+
+		tBaseDirName = game18XXFrame.getLocalXMLBaseDirectory ();
+		tTileDefinitionFrame.loadAllLocalTileDefinitions (tBaseDirName);
+
+		System.out.println ("Tile Defintion Frame created and Tiles Loaded from Base Local Dir [" +
+				tBaseDirName + "]");
 		
 		tTile = tileSet.getTile (tileNumber);
 		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
