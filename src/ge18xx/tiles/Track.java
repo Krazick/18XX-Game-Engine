@@ -866,9 +866,9 @@ public class Track implements Cloneable {
 	}
 
 	public void printlog () {
-		System.out.print ("Enter ");			// PRINTLOG
+		System.out.print ("Track Enter ");			// PRINTLOG
 		enter.printlog ();
-		System.out.print ("Exit ");
+		System.out.print ("Track Exit ");
 		exit.printlog ();
 		gauge.printlog ();
 		System.out.println ("Train Number Using " + trainNumberUsing);	// PRINTLOG

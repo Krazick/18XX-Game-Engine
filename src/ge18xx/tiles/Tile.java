@@ -855,7 +855,7 @@ public class Tile implements Comparable<Object>, Cloneable {
 	}
 
 	public void printlog () {
-		System.out.println ("Tile Number " + number);
+		System.out.println ("Tile " + number);
 		if (name != TileName.NO_TILE_NAME) {
 			name.printlog ();
 		}
