@@ -42,7 +42,7 @@ public class TileDefinitionFrame extends XMLFrame {
 		add (scrollPane, BorderLayout.CENTER);
 	}
 
-	public TileDefinitionFrame (String aFrameName, TileSet aTileSet, String aURLBase) {
+	public TileDefinitionFrame (String aFrameName, TileSet aTileSet, String aFileLocation) {
 		setTileSet (aTileSet);
 	}
 	
