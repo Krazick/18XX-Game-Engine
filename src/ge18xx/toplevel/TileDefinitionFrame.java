@@ -23,10 +23,9 @@ public class TileDefinitionFrame extends XMLFrame {
 	private static final long serialVersionUID = 1L;
 	public static final String BASE_TITLE = "Tile Definition";
 	public static final String TILE_SUFFIX_NAME = "-Tile-Definitions.xml";
-	public static final String TILE_DIRECTORY_NAME = "Tile XML Data/";
+	public static final String TILE_DIRECTORY_NAME = "Tiles/";
 	public static final String TILE_URL_BASE = "Tiles";
-	// TODO: Add the Tile Set Names to the Tile-Defintions.xml File to load into this array.
-	String allTileSetNames[] = { "Yellow", "Green", "Brown", "Grey", "Other" };
+	String allTileSetNames [] = { "Yellow", "Green", "Brown", "Grey", "Other" };
 	TileSet tileSet;
 
 	public TileDefinitionFrame (String aFrameName, TileTrayFrame aTileTrayFrame, GameManager aGameManager) {
@@ -70,6 +69,21 @@ public class TileDefinitionFrame extends XMLFrame {
 		tileSet.copyTileDefinitions (tTDTileSet);
 	}
 	
+	public void loadAllLocalTileDefinitions (String aBaseDirName) {
+		String tTileSetName;
+		String tXMLTDFileName;
+
+		tTileSetName = tileSet.getSetName ();
+		
+		tXMLTDFileName = aBaseDirName + TILE_DIRECTORY_NAME + tTileSetName + TILE_SUFFIX_NAME;
+		try {
+			loadXML (tXMLTDFileName, tileSet);
+		} catch (Exception eException) {
+			System.err.println ("Exception thrown " + eException.getMessage ());
+			eException.printStackTrace ();
+		}
+	}
+
 	public void loadAllTileDefinitions (String aURLBase, TileTrayFrame aTileTrayFrame) {
 		TileSet tTDTileSet;
 		XMLDocument tXMLDocument;
@@ -100,28 +114,6 @@ public class TileDefinitionFrame extends XMLFrame {
 		tXMLDocument = readXMLfromURL (aURLBase, aTileSetName);
 		tTDTileSet = loadATileDefinitionSet (tXMLDocument);
 		aTileTrayFrame.copyATileFromDefinitions (tTDTileSet, aTileNumber, aQuantity);
-	}
-	
-	public void loadATileFromASet (String aBaseDirName, TileTrayFrame aTileTrayFrame,
-									int aTileNumber, String aTileSetName, int aQuantity) {
-		TileSet tTDTileSet;
-
-		tTDTileSet = loadATileDefinitionSet (aBaseDirName, aTileSetName);
-		aTileTrayFrame.copyATileFromDefinitions (tTDTileSet, aTileNumber, aQuantity);
-	}
-
-	public TileSet loadATileDefinitionSet (String aBaseDirName, String aTileSetName) {
-		String tXMLTDFileName;
-
-		tXMLTDFileName = aBaseDirName + TILE_DIRECTORY_NAME + aTileSetName + TILE_SUFFIX_NAME;
-		try {
-			loadXML (tXMLTDFileName, tileSet);
-		} catch (Exception eException) {
-			System.err.println ("Exception thrown " + eException.getMessage ());
-			eException.printStackTrace ();
-		}
-
-		return tileSet;
 	}
 	
 	public XMLDocument readXMLfromURL (String aURLBase, String tType) {
