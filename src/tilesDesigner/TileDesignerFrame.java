@@ -20,6 +20,7 @@ import javax.swing.event.ChangeListener;
 
 import ge18xx.game.GameManager;
 import ge18xx.game.Game_18XX;
+import ge18xx.map.Hex18XX;
 import ge18xx.tiles.GameTile;
 import ge18xx.tiles.Tile;
 import ge18xx.tiles.TileSet;
@@ -62,21 +63,17 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	public TileDesignerFrame (String aFrameName, GameManager aGameManager) {
 		super (aFrameName, aGameManager);
 		
-		JSlider tScaleSlider;
 		String [] tTileSets = {"Yellow", "Green", "Brown", "Grey", "Other"};
-
 		
 		designerJPanel = new JPanel (true);
 		designerJPanel.setLayout (new BoxLayout (designerJPanel, BoxLayout.Y_AXIS));
 		designerJPanel.setMinimumSize (new Dimension (700, 1000));
 		designerJPanel.setMaximumSize (new Dimension (1000, 1000));
-		designerDrawJPanel = new JPanel (true);
 		
 		buildDesignerDetailsJPanel (tTileSets);
 
-		tScaleSlider = buildScaleSlider (SwingConstants.VERTICAL, this);
-		buildDesignerDrawJPanel (tScaleSlider);
-		getAndSetTileSet ();
+		buildDesignerDrawJPanel ();
+		getTileSetName ();
 		
 		designerJPanel.add (designerDetailsJPanel);
 		designerJPanel.add (designerDrawJPanel);
@@ -126,13 +123,61 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		designerDetailsJPanel.setBackground (Color.GREEN);
 	}
 	
-	public void buildDesignerDrawJPanel (JSlider aScaleSlider) {
-		setScaleSlider (aScaleSlider);
-		designerDrawJPanel.add (aScaleSlider, BorderLayout.WEST);
+	public void buildDesignerDrawJPanel () {
+		JSlider tScaleSlider;
+		String tTileSetName;
+		JLabel tSelectedTileLabel;
+		TileSet tTileSet;
+		
+		designerDrawJPanel = new JPanel (true);
 		designerDrawJPanel.setMinimumSize (new Dimension (600, 300));
 		designerDrawJPanel.setMaximumSize (new Dimension (900, 600));
+		designerDrawJPanel.setBackground (Color.CYAN);
 
-		designerDrawJPanel.setBackground (Color.YELLOW);
+		tScaleSlider = buildScaleSlider (SwingConstants.VERTICAL, this);
+
+		setScaleSlider (tScaleSlider);
+		designerDrawJPanel.add (tScaleSlider, BorderLayout.WEST);
+		
+		tTileSetName = getSelectedTileSetName ();
+		setTileSetName (tTileSetName);
+
+		tTileSet = buildTileSet ();
+		setTileSet (tTileSet);
+		
+		designerDrawJPanel.add (tileSet);
+
+	}
+	
+	@Override
+	public JSlider buildScaleSlider (int aSliderOrientation, ChangeListener aSliderListener) {
+		JSlider tScaleSlider;
+
+		tScaleSlider = new JSlider (aSliderOrientation, 4, 16, 8);
+		tScaleSlider.addChangeListener (aSliderListener);
+
+		// Turn on labels at major tick marks.
+		tScaleSlider.setMajorTickSpacing (4);
+		tScaleSlider.setMinorTickSpacing (1);
+		tScaleSlider.setPaintTicks (true);
+		tScaleSlider.setPaintLabels (true);
+		
+		return tScaleSlider;
+	}
+
+	public TileSet buildTileSet () {
+		String tDirection;
+		int tHexScale;
+		TileSet tTileSet;
+		
+		tDirection = Hex18XX.DIRECTION_EW;
+		tHexScale = 8;
+		tTileSet = new TileSet (tileSetName);
+		tTileSet.setHex (tDirection, tHexScale);
+		tTileSet.setSingleTileNumber (tileNumber);
+		tTileSet.setShowAllTiles (true);
+		
+		return tTileSet;
 	}
 
 	public void setGame_18XX (Game_18XX aGame18XXFrame) {
@@ -158,27 +203,11 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	public void setTileNumber (int aTileNumber) {
 		tileNumber = aTileNumber;
 	}
-	
-	public void setTileSet (String aTileSet) {
-		tileSetName = aTileSet;
+
+	public void setTileSet (TileSet aTileSet) {
+		tileSet = aTileSet;
 	}
 	
-	@Override
-	public JSlider buildScaleSlider (int aSliderOrientation, ChangeListener aSliderListener) {
-		JSlider tScaleSlider;
-
-		tScaleSlider = new JSlider (aSliderOrientation, 4, 16, 8);
-		tScaleSlider.addChangeListener (aSliderListener);
-
-		// Turn on labels at major tick marks.
-		tScaleSlider.setMajorTickSpacing (4);
-		tScaleSlider.setMinorTickSpacing (1);
-		tScaleSlider.setPaintTicks (true);
-		tScaleSlider.setPaintLabels (true);
-		
-		return tScaleSlider;
-	}
-
 	public void updateFrame () {
 		revalidate ();
 		repaint ();
@@ -216,26 +245,34 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 			}
 		}
 	}
-	
-	private String getSelectedTileSet () {
-		return (String) tileSetComboBox.getSelectedItem ();
-	}
 
 	@Override
 	public void itemStateChanged (ItemEvent aItemEvent) {
 		if (aItemEvent.getStateChange () == ItemEvent.SELECTED) {
 			if (aItemEvent.getSource () instanceof JComboBox) {
-				getAndSetTileSet ();
+				getTileSetName ();
 			}
 		}
 	}
-
-	public void getAndSetTileSet () {
-		String tTileSet;
+	
+	private String getSelectedTileSetName () {
+		String tSelectedTileSetName;
 		
-		tTileSet = getSelectedTileSet ();
+		tSelectedTileSetName = (String) tileSetComboBox.getSelectedItem ();
+		
+		return tSelectedTileSetName;
+	}
 
-		setTileSet (tTileSet);
+	public String getTileSetName () {
+		String tTileSetName;
+		
+		tTileSetName = getSelectedTileSetName ();
+
+		return tTileSetName;
+	}
+	
+	public void setTileSetName (String aTileSetName) {
+		tileSetName = aTileSetName;
 	}
 
 	@Override
@@ -265,18 +302,9 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		TileDefinitionFrame tTileDefinitionFrame;
 //		String tURLBase;
 		String tBaseDirName;
-		String tDirection;
-		int tHexScale;
 		Tile tTile;
 		
 		System.out.println ("Ready to Load " + tileSetName + " Tiles and find Tile #" + tileNumber);
-		
-		tDirection = "NS";
-		tHexScale = 8;
-		tileSet = new TileSet (tileSetName);
-		tileSet.setHex (tDirection, tHexScale);
-		tileSet.setSingleTileNumber (tileNumber);
-		tileSet.setShowAllTiles (true);
 		
 //		tURLBase = game18XXFrame.getURLBase ();
 //		tTileDefinitionFrame = new TileDefinitionFrame ("TD Frame", tileSet, tURLBase);
@@ -290,9 +318,9 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		}
 		loadOneTileOfEach ();
 		
-		buildScrollPane (tileSet);
+		tileSet.setSingleTileNumber (tileNumber);
+//		designerDrawJPanel.add (tileSet, BorderLayout.EAST);
 		updateFrame ();
-//		designerDrawJPanel.add (tileSet);
 	}
 
 	public Tile loadTilesFromLocalBase (TileDefinitionFrame aTileDefinitionFrame, String aBaseDirName) {
