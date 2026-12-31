@@ -626,7 +626,6 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		int tHexWidth;
 		Tile tTile;
 
-		
 		tHexWidth = hexGetWidth ();
 		tXoffset = Double.valueOf (tHexWidth * 2.25).intValue ();
 		tYoffset = hex.getYd () * 2 + 25;
@@ -1204,8 +1203,13 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 			hex.setScale (aScale);
 		}
 		
-		tTilesPerRow = calcTilesPerRow ();
-		tRowCount = calcRowCount ();
+		if (tileTrayFrame != TileTrayFrame.NO_TILE_TRAY_FRAME) {
+			tTilesPerRow = calcTilesPerRow ();
+			tRowCount = calcRowCount ();
+		} else {
+			tTilesPerRow = 1;
+			tRowCount = 1;
+		}
 
 		tHexWidth = hexGetWidth ();
 		tScaleSliderWidth = getScaleSliderWidth ();
