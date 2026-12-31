@@ -167,12 +167,16 @@ public class GameTile implements Cloneable {
 	public String getToolTip () {
 		String tTip;
 
-		tTip = "<html>";
-		tTip += tile.getToolTip (PhaseInfo.NO_NAME);
-		tTip += "Total/Available: " + getTotalAndAvailable () + "<br>"
-			+ "Tile Orientation: " + tileOrient + "<br>";
-		tTip += "Upgrades: " + getUpgradeList ();
-		tTip += "</html>";
+		if (tile == Tile.NO_TILE) {
+			tTip = GUI.EMPTY_STRING;
+		} else {
+			tTip = "<html>";
+			tTip += tile.getToolTip (PhaseInfo.NO_NAME);
+			tTip += "Total/Available: " + getTotalAndAvailable () + "<br>"
+				+ "Tile Orientation: " + tileOrient + "<br>";
+			tTip += "Upgrades: " + getUpgradeList ();
+			tTip += "</html>";
+		}
 
 		return tTip;
 	}
