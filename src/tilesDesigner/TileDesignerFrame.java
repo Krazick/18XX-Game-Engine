@@ -126,7 +126,6 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	public void buildDesignerDrawJPanel () {
 		JSlider tScaleSlider;
 		String tTileSetName;
-		JLabel tSelectedTileLabel;
 		TileSet tTileSet;
 		
 		designerDrawJPanel = new JPanel (true);
@@ -137,7 +136,6 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		tScaleSlider = buildScaleSlider (SwingConstants.VERTICAL, this);
 
 		setScaleSlider (tScaleSlider);
-		designerDrawJPanel.add (tScaleSlider, BorderLayout.WEST);
 		
 		tTileSetName = getSelectedTileSetName ();
 		setTileSetName (tTileSetName);
@@ -145,8 +143,20 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		tTileSet = buildTileSet ();
 		setTileSet (tTileSet);
 		
-		designerDrawJPanel.add (tileSet);
+		fillDrawPanel ();
+	}
 
+	public void emptyDrawPanel () {
+		designerDrawJPanel.removeAll ();
+	}
+	
+	public void fillDrawPanel () {
+		JLabel tSelectedTileLabel;
+		
+		tSelectedTileLabel = new JLabel (tileSetName + " TILE SET PANEL # " + tileNumber);
+		designerDrawJPanel.add (scaleSlider, BorderLayout.WEST);
+		designerDrawJPanel.add (tSelectedTileLabel, BorderLayout.CENTER);
+		designerDrawJPanel.add (tileSet, BorderLayout.CENTER);
 	}
 	
 	@Override
@@ -209,6 +219,9 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	}
 	
 	public void updateFrame () {
+		System.out.println ("Ready to Update Frame");
+		emptyDrawPanel ();
+		fillDrawPanel ();
 		revalidate ();
 		repaint ();
 		updateFrameTitle (BASE_TITLE);
@@ -242,15 +255,20 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 			if (!tJSliderSource.getValueIsAdjusting ()) {
 				tHexScale = tJSliderSource.getValue ();
 				setHexScale (tHexScale);
+				updateFrame ();
 			}
 		}
 	}
 
 	@Override
 	public void itemStateChanged (ItemEvent aItemEvent) {
+		String tTileSetName;
+		
 		if (aItemEvent.getStateChange () == ItemEvent.SELECTED) {
 			if (aItemEvent.getSource () instanceof JComboBox) {
-				getTileSetName ();
+				tTileSetName = getSelectedTileSetName ();
+				setTileSetName (tTileSetName);
+				updateFrame ();
 			}
 		}
 	}
@@ -264,11 +282,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	}
 
 	public String getTileSetName () {
-		String tTileSetName;
-		
-		tTileSetName = getSelectedTileSetName ();
-
-		return tTileSetName;
+		return tileSetName;
 	}
 	
 	public void setTileSetName (String aTileSetName) {
@@ -279,7 +293,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	public void actionPerformed (ActionEvent aActionEvent) {
 		String tTileNumberTextValue;
 		String tActionCommand;
-		int tGetTileNumber;
+		int tFindTileNumber;
 		
 		tActionCommand = aActionEvent.getActionCommand ();
 		
@@ -288,13 +302,15 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 			System.out.println ("Load Tiles Button was hit for Tile # " + tTileNumberTextValue);
 			
 			try {
-				tGetTileNumber = Integer.parseInt (tTileNumberTextValue);
+				tFindTileNumber = Integer.parseInt (tTileNumberTextValue);
 			} catch (NumberFormatException eNFE) {
-				tGetTileNumber = Tile.NOT_A_TILE;
+				tFindTileNumber = Tile.NOT_A_TILE;
 				tileNumberTextField.setText ("0");
 			}
-			setTileNumber (tGetTileNumber);
+			setTileNumber (tFindTileNumber);
+			tileSet.removeAllTiles ();
 			loadATileSet ();
+			updateFrame ();
 		}
 	}
 
@@ -316,26 +332,30 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		if (tTile != Tile.NO_TILE) {
 			tTile.printlog ();
 		}
-		loadOneTileOfEach ();
+//		loadOneTileOfEach ();
 		
 		tileSet.setSingleTileNumber (tileNumber);
-//		designerDrawJPanel.add (tileSet, BorderLayout.EAST);
-		updateFrame ();
 	}
 
 	public Tile loadTilesFromLocalBase (TileDefinitionFrame aTileDefinitionFrame, String aBaseDirName) {
 		Tile tTile;
+		int tTileCount;
 		
 		aTileDefinitionFrame.loadAllLocalTileDefinitions (aBaseDirName);
-
+		tTileCount = tileSet.getGameTilesCount ();
 		System.out.println ("Tile Defintion Frame created and Tiles Loaded from Base Local Dir [" +
-				aBaseDirName + "]");
+				aBaseDirName + "] Tile count " + tTileCount);
 		
 		tTile = tileSet.getTile (tileNumber);
+		tTile.printlog ();
 		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
 		
 		return tTile;
 	}
+	
+	
+	
+	
 
 	public Tile loadTilesFromURLBase (TileDefinitionFrame aTileDefinitionFrame, String aURLBase) {
 		Tile tTile;
