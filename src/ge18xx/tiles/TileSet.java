@@ -72,7 +72,8 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 	GameTile parsedGameTile;
 	TileTrayFrame tileTrayFrame;
 	int tilesPerRow;
-
+	Dimension fixedSize;
+	
 	public TileSet (TileTrayFrame aTileTrayFrame) {
 		this (NO_TILE_SET_NAME);
 
@@ -83,15 +84,22 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 	}
 
 	public TileSet (String aSetName) {
-		Dimension tFixedSize = new Dimension (300, 300);
-
 		setValues (aSetName);
 		setShowAllTiles (false);
 		setSingleTileNumber (Tile.NOT_A_TILE);
 		
-		setPreferredSize (tFixedSize);
-		setMinimumSize (tFixedSize);
-		setMaximumSize (tFixedSize);
+		setFixedSize (320);
+		setPreferredSize (fixedSize);
+		setMinimumSize (fixedSize);
+		setMaximumSize (fixedSize);
+	}
+	
+	public void setFixedSize (int aSideLength) {
+		if (fixedSize == null) {
+			fixedSize = new Dimension (aSideLength, aSideLength);
+		} else {
+			fixedSize.setSize (aSideLength, aSideLength);
+		}
 	}
 	
 	public void setShowAllTiles (boolean aShowAllTiles) {
@@ -230,7 +238,6 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		Tile tTileClone;
 		int aIndex;
 
-		System.out.println ("******Adding Tile Clones # " + aTile.getNumber ());
 		for (aIndex = 0; aIndex < aTotalCount; aIndex++) {
 			tTileClone = aTile.clone ();
 			aGameTile.pushTile (tTileClone);
@@ -471,8 +478,10 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 				} else {
 					toggleSelectedTile (tGameTile);
 				}
-				if (tileTrayFrame.isPlaceTileMode ()) {
-					tileTrayFrame.bringMapToFront ();
+				if (tileTrayFrame != TileTrayFrame.NO_TILE_TRAY_FRAME) {
+					if (tileTrayFrame.isPlaceTileMode ()) {
+						tileTrayFrame.bringMapToFront ();
+					}				
 				}
 			}
 		} else {
@@ -585,7 +594,6 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 	public void paintComponent (Graphics aGraphics) {
 		super.paintComponent (aGraphics);
 		
-		System.out.println ("======Ready to Paint the TileSet========");
 		if (singleTileNumber == Tile.NOT_A_TILE) {
 			paintAllTiles (aGraphics);
 		} else {
@@ -638,7 +646,7 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		tHexWidth = hexGetWidth ();
 		tXoffset = Double.valueOf (tHexWidth * 2.25).intValue ();
 		tYoffset = hex.getYd () * 2 + 25;
-		tYNumOffset = hex.getYd () + 17;
+		tYNumOffset = (int) (hex.getYd () + hex.getScale () * 1);
 		tHexHeight = hex.getYd () + 5;
 		tX = tXoffset - tHexWidth;
 		tY = tYoffset - tHexHeight;
@@ -667,16 +675,22 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 
 	private void drawThisTile (Graphics aGraphics, int aX, int aY, int aYNumOffset,
 				int aWidth, int aHeight, Tile aTile, GameTile aGameTile) {
-		int tXNum;
-		int tYNum;
-		int tValueWidth;
 		int tTileOrient;
-		String tIdLabel;
 
 		tTileOrient = aGameTile.getTileOrient ();
 		aTile.paintComponent (aGraphics, tTileOrient, hex, new Feature2 (), aGameTile.isSelected ());
 		hex.drawRotateRightArrow (aGraphics, aX, aY);
 		aGameTile.drawSelected (aGraphics, hex);
+		
+		drawTileID (aGraphics, aX, aY, aYNumOffset, aTile, aGameTile);
+	}
+
+	public void drawTileID (Graphics aGraphics, int aX, int aY, int aYNumOffset, Tile aTile, GameTile aGameTile) {
+		int tXNum;
+		int tYNum;
+		int tValueWidth;
+		String tIdLabel;
+		
 		tIdLabel = aTile.getNumberToString ();
 		tIdLabel = tIdLabel + " [" + aGameTile.getTotalAndAvailable () + "]";
 		tValueWidth = aGraphics.getFontMetrics ().stringWidth (tIdLabel);
