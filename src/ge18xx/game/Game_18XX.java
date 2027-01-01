@@ -1090,7 +1090,7 @@ public class Game_18XX extends XMLFrame {
 		public void actionPerformed (ActionEvent e) {
 			tileDesignerFrame = new TileDesignerFrame ("Tile Designer", gameManager);
 			if (tileDesignerFrame != XMLFrame.NO_XML_FRAME) {
-				tileDesignerFrame.setGame_18XX (game18XX);
+				tileDesignerFrame.initialize (game18XX);
 			}
 		}
 	}
