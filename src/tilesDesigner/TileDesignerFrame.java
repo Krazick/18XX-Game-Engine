@@ -5,6 +5,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 
@@ -113,6 +115,14 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		tileNumberTextField.setColumns (10);
 		tileNumberTextField.setMaximumSize (tileNumberTextField.getPreferredSize ());
 		tileNumberTextField.setEnabled (true);
+		tileNumberTextField.addFocusListener (new FocusAdapter () {
+		    @Override
+		    public void focusLost (FocusEvent e) {
+		        System.out.println ("Final value on exit: " + tileNumberTextField.getText ());
+		        showNewTile ();
+		        updateFrame ();
+		    }
+		});
 		designerDetailsJPanel.add (tileNumberTextField);
 
 		loadTilesButton = new KButton ("Load Tiles");
@@ -246,7 +256,6 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	}
 	
 	public void updateFrame () {
-		System.out.println ("Ready to Update Frame");
 		emptyDrawPanel ();
 		fillDrawPanel ();
 		designerDrawJPanel.revalidate ();
@@ -320,29 +329,48 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 
 	@Override
 	public void actionPerformed (ActionEvent aActionEvent) {
-		String tTileNumberTextValue;
+//		String tTileNumberTextValue;
 		String tActionCommand;
-		int tFindTileNumber;
+//		int tFindTileNumber;
 		
 		tActionCommand = aActionEvent.getActionCommand ();
 		
 		if (tActionCommand.equals (LOAD_TILES_ACTION)) {
-			tTileNumberTextValue = tileNumberTextField.getText ();
-			System.out.println ("Load Tiles Button was hit for Tile # " + tTileNumberTextValue);
-			
-			try {
-				tFindTileNumber = Integer.parseInt (tTileNumberTextValue);
-			} catch (NumberFormatException eNFE) {
-				tFindTileNumber = Tile.NOT_A_TILE;
-				tileNumberTextField.setText ("0");
-			}
-			setTileNumber (tFindTileNumber);
+			showNewTile ();
+//			tTileNumberTextValue = tileNumberTextField.getText ();
+//			System.out.println ("Load Tiles Button was hit for Tile # " + tTileNumberTextValue);
+//			
+//			try {
+//				tFindTileNumber = Integer.parseInt (tTileNumberTextValue);
+//			} catch (NumberFormatException eNFE) {
+//				tFindTileNumber = Tile.NOT_A_TILE;
+//				tileNumberTextField.setText ("0");
+//			}
+//			setTileNumber (tFindTileNumber);
+//			tileSet.setSingleTileNumber (tileNumber);
 			tileSet.removeAllTiles ();
 			loadATileSet ();
 			updateFrame ();
 		}
 	}
 
+	public void showNewTile () {
+		int aNewTileNumber;
+		String tNewTileNumberValue;
+		
+		tNewTileNumberValue = tileNumberTextField.getText ();
+		System.out.println ("Load Tiles Button was hit for Tile # " + tNewTileNumberValue);
+		
+		try {
+			aNewTileNumber = Integer.parseInt (tNewTileNumberValue);
+		} catch (NumberFormatException eNFE) {
+			aNewTileNumber = Tile.NOT_A_TILE;
+			tileNumberTextField.setText ("0");
+		}
+		setTileNumber (aNewTileNumber);
+		tileSet.setSingleTileNumber (tileNumber);
+	}
+	
 	public void loadATileSet () {
 		TileDefinitionFrame tTileDefinitionFrame;
 //		String tURLBase;
