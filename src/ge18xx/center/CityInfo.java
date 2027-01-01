@@ -194,10 +194,12 @@ public class CityInfo implements Cloneable {
 		TokenCompany tTokenCompany;
 		int tDestinationCompanyID;
 		
-		tDestinationCompanyID = mapCell.getDestinationCorpID ();
-		tTokenCompany = mapCell.getTokenCompanyByID (tDestinationCompanyID);
-		if (tTokenCompany != Corporation.NO_CORPORATION) {
-			tTokenCompany.drawBase (g, X1, Y1, aWidth, aHeight, aHome, aHex);
+		if (mapCell != MapCell.NO_CELL) {
+			tDestinationCompanyID = mapCell.getDestinationCorpID ();
+			tTokenCompany = mapCell.getTokenCompanyByID (tDestinationCompanyID);
+			if (tTokenCompany != Corporation.NO_CORPORATION) {
+				tTokenCompany.drawBase (g, X1, Y1, aWidth, aHeight, aHome, aHex);
+			}
 		}
 	}
 	
