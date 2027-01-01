@@ -278,7 +278,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		scaleSlider.setValue (aScale);
 	}
 
-	/** Listen to the slider and ComboBox for changes */
+	/** Listen to the slider for changes */
 	@Override
 	public void stateChanged (ChangeEvent aEvent) {
 		Object tSource;
@@ -297,18 +297,38 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		}
 	}
 
+	/** Listen to the ComboBox for changes */
 	@Override
 	public void itemStateChanged (ItemEvent aItemEvent) {
 		String tTileSetName;
+		int tFirstTileNumber;
 		
 		if (aItemEvent.getStateChange () == ItemEvent.SELECTED) {
 			if (aItemEvent.getSource () instanceof JComboBox) {
 				tTileSetName = getSelectedTileSetName ();
 				setTileSetName (tTileSetName);
 				tileSet.setSetName (tTileSetName);
+				
+				tileSet.removeAllTiles ();
+				loadATileSet ();
+				
+				tFirstTileNumber = getFirstTileNumber ();
+				tileNumberTextField.setText ("" + tFirstTileNumber);
+				showNewTile ();
+
 				updateFrame ();
 			}
 		}
+	}
+	
+	private int getFirstTileNumber () {
+		GameTile tGameTile;
+		int tFirstTileNumber;
+		
+		tGameTile = tileSet.getGameTileAt (0);
+		tFirstTileNumber = tGameTile.getTileNumber ();
+		
+		return tFirstTileNumber;
 	}
 	
 	private String getSelectedTileSetName () {
@@ -327,6 +347,8 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		tileSetName = aTileSetName;
 	}
 
+	/** Listen to the LoadTiles Button for changes */
+
 	@Override
 	public void actionPerformed (ActionEvent aActionEvent) {
 //		String tTileNumberTextValue;
@@ -337,17 +359,6 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		
 		if (tActionCommand.equals (LOAD_TILES_ACTION)) {
 			showNewTile ();
-//			tTileNumberTextValue = tileNumberTextField.getText ();
-//			System.out.println ("Load Tiles Button was hit for Tile # " + tTileNumberTextValue);
-//			
-//			try {
-//				tFindTileNumber = Integer.parseInt (tTileNumberTextValue);
-//			} catch (NumberFormatException eNFE) {
-//				tFindTileNumber = Tile.NOT_A_TILE;
-//				tileNumberTextField.setText ("0");
-//			}
-//			setTileNumber (tFindTileNumber);
-//			tileSet.setSingleTileNumber (tileNumber);
 			tileSet.removeAllTiles ();
 			loadATileSet ();
 			updateFrame ();
@@ -355,19 +366,19 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	}
 
 	public void showNewTile () {
-		int aNewTileNumber;
+		int tNewTileNumber;
 		String tNewTileNumberValue;
 		
 		tNewTileNumberValue = tileNumberTextField.getText ();
 		System.out.println ("Load Tiles Button was hit for Tile # " + tNewTileNumberValue);
 		
 		try {
-			aNewTileNumber = Integer.parseInt (tNewTileNumberValue);
+			tNewTileNumber = Integer.parseInt (tNewTileNumberValue);
 		} catch (NumberFormatException eNFE) {
-			aNewTileNumber = Tile.NOT_A_TILE;
+			tNewTileNumber = Tile.NOT_A_TILE;
 			tileNumberTextField.setText ("0");
 		}
-		setTileNumber (aNewTileNumber);
+		setTileNumber (tNewTileNumber);
 		tileSet.setSingleTileNumber (tileNumber);
 	}
 	
