@@ -2647,7 +2647,7 @@ public class GameManager extends GameEngineManager implements NetworkGameSupport
 		int tPlayerCount;
 		int tAuditChecksumIndex;
 		
-		tChecksumValue = aXMLDocument.MD5 (ChecksumCalc.STRIP_WHITESPACE);
+		tChecksumValue = aXMLDocument.MD5Hex (ChecksumCalc.STRIP_WHITESPACE);
 		
 		tGameID = getGameID ();
 		tClientName = getClientUserName ();
