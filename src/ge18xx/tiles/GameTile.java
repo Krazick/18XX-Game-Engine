@@ -182,9 +182,12 @@ public class GameTile implements Cloneable {
 	}
 
 	public String getTotalAndAvailable () {
-		String tTotal = Integer.valueOf (totalCount).toString ();
-		String tAvailable = Integer.valueOf (availableCount ()).toString ();
+		String tAvailable;
+		String tTotal;
 
+		tAvailable = Integer.valueOf (availableCount ()).toString ();
+		tTotal = Integer.valueOf (totalCount).toString ();
+		
 		return (tAvailable + " of " + tTotal);
 	}
 
