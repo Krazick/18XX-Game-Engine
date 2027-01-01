@@ -151,22 +151,15 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	}
 	
 	public void fillDrawPanel () {
-		JLabel tSelectedTileLabel;
-		JLabel tDONELabel;
 		JPanel tTileJPanel;
 		
-		tSelectedTileLabel = new JLabel (tileSetName + " TILE SET PANEL # " + tileNumber);
 		designerDrawJPanel.add (scaleSlider, BorderLayout.WEST);
 		
 		tTileJPanel = new JPanel ();
 		tTileJPanel.setBackground (Color.LIGHT_GRAY);
 		tTileJPanel.setLayout (new BoxLayout (tTileJPanel, BoxLayout.Y_AXIS));
-		tTileJPanel.add (tSelectedTileLabel);
 		
 		tTileJPanel.add (tileSet);
-		
-		tDONELabel = new JLabel ("After TileSet Added");
-		tTileJPanel.add (tDONELabel);
 		
 		designerDrawJPanel.add (tTileJPanel);
 	}
@@ -194,6 +187,19 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		
 		tDirection = Hex18XX.DIRECTION_EW;
 		tHexScale = 8;
+		tTileSet = buildTileSet (tDirection, tHexScale);
+		
+		return tTileSet;
+	}
+
+	public TileSet buildTileSet (String aDirection, int aHexScale) {
+		
+		String tDirection;
+		int tHexScale;
+		TileSet tTileSet;
+		
+		tDirection = Hex18XX.DIRECTION_EW;
+		tHexScale = 8;
 		tTileSet = new TileSet (tileSetName);
 		tTileSet.setHex (tDirection, tHexScale);
 		tTileSet.setSingleTileNumber (tileNumber);
@@ -202,6 +208,15 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		return tTileSet;
 	}
 
+	public void initialize (Game_18XX aGame18XXFrame) {
+		TileSet tTileSet;
+		
+		setGame_18XX (aGame18XXFrame);
+		tTileSet = buildTileSet ();
+		setTileSet (tTileSet);
+		loadATileSet (); 
+	}
+	
 	public void setGame_18XX (Game_18XX aGame18XXFrame) {
 		game18XXFrame = aGame18XXFrame;
 	}
@@ -267,6 +282,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 			if (!tJSliderSource.getValueIsAdjusting ()) {
 				tHexScale = tJSliderSource.getValue ();
 				setHexScale (tHexScale);
+				tileSet.setScale (tHexScale * 2);
 				updateFrame ();
 			}
 		}
