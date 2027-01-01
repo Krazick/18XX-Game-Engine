@@ -83,9 +83,15 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 	}
 
 	public TileSet (String aSetName) {
+		Dimension tFixedSize = new Dimension (300, 300);
+
 		setValues (aSetName);
 		setShowAllTiles (false);
 		setSingleTileNumber (Tile.NOT_A_TILE);
+		
+		setPreferredSize (tFixedSize);
+		setMinimumSize (tFixedSize);
+		setMaximumSize (tFixedSize);
 	}
 	
 	public void setShowAllTiles (boolean aShowAllTiles) {
@@ -224,6 +230,7 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		Tile tTileClone;
 		int aIndex;
 
+		System.out.println ("******Adding Tile Clones # " + aTile.getNumber ());
 		for (aIndex = 0; aIndex < aTotalCount; aIndex++) {
 			tTileClone = aTile.clone ();
 			aGameTile.pushTile (tTileClone);

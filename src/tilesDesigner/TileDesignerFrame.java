@@ -152,11 +152,23 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	
 	public void fillDrawPanel () {
 		JLabel tSelectedTileLabel;
+		JLabel tDONELabel;
+		JPanel tTileJPanel;
 		
 		tSelectedTileLabel = new JLabel (tileSetName + " TILE SET PANEL # " + tileNumber);
 		designerDrawJPanel.add (scaleSlider, BorderLayout.WEST);
-		designerDrawJPanel.add (tSelectedTileLabel, BorderLayout.CENTER);
-		designerDrawJPanel.add (tileSet, BorderLayout.CENTER);
+		
+		tTileJPanel = new JPanel ();
+		tTileJPanel.setBackground (Color.LIGHT_GRAY);
+		tTileJPanel.setLayout (new BoxLayout (tTileJPanel, BoxLayout.Y_AXIS));
+		tTileJPanel.add (tSelectedTileLabel);
+		
+		tTileJPanel.add (tileSet);
+		
+		tDONELabel = new JLabel ("After TileSet Added");
+		tTileJPanel.add (tDONELabel);
+		
+		designerDrawJPanel.add (tTileJPanel);
 	}
 	
 	@Override
@@ -222,8 +234,8 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		System.out.println ("Ready to Update Frame");
 		emptyDrawPanel ();
 		fillDrawPanel ();
-		revalidate ();
-		repaint ();
+		designerDrawJPanel.revalidate ();
+		designerDrawJPanel.repaint ();
 		updateFrameTitle (BASE_TITLE);
 		setVisible (true);
 	}
@@ -268,6 +280,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 			if (aItemEvent.getSource () instanceof JComboBox) {
 				tTileSetName = getSelectedTileSetName ();
 				setTileSetName (tTileSetName);
+				tileSet.setSetName (tTileSetName);
 				updateFrame ();
 			}
 		}
@@ -332,7 +345,7 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 		if (tTile != Tile.NO_TILE) {
 			tTile.printlog ();
 		}
-//		loadOneTileOfEach ();
+		loadOneTileOfEach ();
 		
 		tileSet.setSingleTileNumber (tileNumber);
 	}
@@ -347,16 +360,17 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 				aBaseDirName + "] Tile count " + tTileCount);
 		
 		tTile = tileSet.getTile (tileNumber);
-		tTile.printlog ();
+		if (tTile == Tile.NO_TILE) {
+			System.out.println ("!!! Tile with # " + tileNumber + " Not Found in Tile Set");
+		} else {
+			System.out.println ("*** Tile with # " + tileNumber + " Found in Tile Set");
+			tTile.printlog ();	
+		}
 		System.out.println ("Tile Set Count of GameTiles " + tileSet.getGameTilesCount ());
 		
 		return tTile;
 	}
 	
-	
-	
-	
-
 	public Tile loadTilesFromURLBase (TileDefinitionFrame aTileDefinitionFrame, String aURLBase) {
 		Tile tTile;
 		
@@ -374,14 +388,14 @@ public class TileDesignerFrame extends XMLFrame implements ChangeListener,
 	public void loadOneTileOfEach () {
 		int tCountOfTiles;
 		int tTileIndex;
-		int tTileNumber;
 		GameTile tGameTile;
+		Tile tTile;
 		
 		tCountOfTiles = tileSet.getGameTilesCount ();
 		for (tTileIndex = 0; tTileIndex < tCountOfTiles; tTileIndex++) {
 			tGameTile = tileSet.getGameTileAt (tTileIndex);
-			tTileNumber = tGameTile.getTileNumber ();
-			tileSet.addTile (tTileNumber, 1, true);
+			tTile = tGameTile.getTile ();
+			tileSet.addNTileClones (tGameTile, tTile, 1);
 		}
 	}
 }
