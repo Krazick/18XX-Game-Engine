@@ -614,7 +614,7 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		tHexWidth = hexGetWidth ();
 		tXoffset = Double.valueOf (tHexWidth * 2.25).intValue ();
 		tYoffset = hex.getYd () * 2 + 25;
-		tYNumOffset = hex.getYd () + 17;
+		tYNumOffset = hex.getYd () + hex.getScale () * 2;
 		tHexHeight = hex.getYd () + 5;
 		tX = tXoffset - tHexWidth;
 		tY = tYoffset - tHexHeight;
@@ -646,7 +646,7 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 		tHexWidth = hexGetWidth ();
 		tXoffset = Double.valueOf (tHexWidth * 2.25).intValue ();
 		tYoffset = hex.getYd () * 2 + 25;
-		tYNumOffset = (int) (hex.getYd () + hex.getScale () * 1);
+		tYNumOffset = hex.getYd () + hex.getScale ();
 		tHexHeight = hex.getYd () + 5;
 		tX = tXoffset - tHexWidth;
 		tY = tYoffset - tHexHeight;
