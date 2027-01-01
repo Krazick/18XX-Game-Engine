@@ -577,6 +577,8 @@ public class TileSet extends JLabel implements LoadableXMLI, MouseListener, Mous
 	@Override
 	public void paintComponent (Graphics aGraphics) {
 		super.paintComponent (aGraphics);
+		
+		System.out.println ("======Ready to Paint the TileSet========");
 		if (singleTileNumber == Tile.NOT_A_TILE) {
 			paintAllTiles (aGraphics);
 		} else {
